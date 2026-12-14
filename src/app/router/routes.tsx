@@ -1,4 +1,3 @@
-import { lazy } from "react";
 import {
   createBrowserRouter,
   Navigate,
@@ -10,20 +9,16 @@ import { PublicRoute } from "./guards/public-route";
 import { RootLayout } from "./layouts/root-layout";
 import { RouteErrorPage } from "./route-error-page";
 import { PATHS, ROUTE_SEGMENTS } from "./paths";
+import {
+  ForgotPasswordPage,
+  LoginPage,
+  NotFoundPage,
+  PasswordResetPage,
+  RegisterPage,
+  VerifyOtpPage,
+} from "./lazy-pages";
 
 import { AuthLayout } from "@/layouts/auth-layout";
-
-const LoginPage = lazy(() => import("@/features/auth/pages/login-page"));
-const ForgotPasswordPage = lazy(
-  () => import("@/features/auth/pages/forgot-password-page"),
-);
-const RegisterPage = lazy(() => import("@/features/auth/pages/register-page"));
-
-const NotFoundPage = lazy(() =>
-  import("@/features/shared/pages/not-found-page").then((module) => ({
-    default: module.NotFoundPage,
-  })),
-);
 
 const routes: RouteObject[] = [
   {
@@ -53,6 +48,16 @@ const routes: RouteObject[] = [
               {
                 path: ROUTE_SEGMENTS.forgotPassword,
                 element: <ForgotPasswordPage />,
+              },
+              {
+                path: ROUTE_SEGMENTS.verifyOtp,
+                element: <VerifyOtpPage />,
+              },
+              {
+                path: ROUTE_SEGMENTS.passwordReset,
+                element: (
+                    <PasswordResetPage />
+                ),
               },
             ],
           },

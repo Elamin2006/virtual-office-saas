@@ -1,17 +1,16 @@
-import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { useForm } from "react-hook-form";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
+import { PATHS } from "@/app/router/paths";
 import { Button } from "@/components/ui/button";
 import { PhoneNumberField } from "@/features/auth/components/phone-number-field";
 import type { LoginFormValues } from "@/features/auth/schemas/login.schema";
-import { PATHS } from "@/app/router/paths";
 import { useTranslation } from "@/i18n/use-translation";
 
 export default function ForgotPasswordPage() {
   const { t } = useTranslation();
-  const [codeSent, setCodeSent] = useState(false);
+  const navigate = useNavigate();
 
   const form = useForm<LoginFormValues>({
     defaultValues: {
@@ -30,16 +29,15 @@ export default function ForgotPasswordPage() {
         message: "invalidPhoneNumber",
       });
 
-      setCodeSent(false);
       return;
     }
 
-    console.log("Password reset code requested:", {
+    console.info("Password reset code requested:", {
       countryCode: values.countryCode,
       phone: normalizedPhone,
     });
 
-    setCodeSent(true);
+    navigate(PATHS.verifyOtp);
   }
 
   return (
@@ -76,12 +74,6 @@ export default function ForgotPasswordPage() {
           <Button type="submit" size="48" className="h-13 w-full">
             {t("sendCode")}
           </Button>
-
-          {codeSent && (
-            <p role="status" className="text-sm font-medium text-green-600">
-              {t("codeRequestMock")}
-            </p>
-          )}
         </form>
       </div>
     </div>

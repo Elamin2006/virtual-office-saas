@@ -57,6 +57,29 @@ const ar = {
   sendCode: "إرسال الرمز",
   invalidPhoneNumber: "يرجى إدخال رقم هاتف صحيح.",
   codeRequestMock: "عرض تجريبي: تم إرسال طلب رمز التحقق بنجاح.",
+
+  // Verify OTP / reset password
+  changeNumber: "تغيير الرقم",
+  verifyOtpDescription:
+    "أدخل رقم الهاتف المسجل في حسابك. سنرسل إليك رمزاً مكوناً من 4 أرقام.",
+  verificationCode: "رمز التحقق",
+  newPassword: "كلمة المرور الجديدة",
+  newPasswordPlaceholder: "8 أحرف على الأقل",
+  verify: "تحقق",
+  verifying: "جارٍ التحقق…",
+  resendPrompt: "لم تستلمه؟",
+  resendIn: "إعادة الإرسال خلال {seconds} ثانية",
+  resendAction: "إعادة الإرسال",
+  invalidOtp: "أدخل رمز التحقق المكون من 4 أرقام.",
+  invalidNewPassword: "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
+  verifyOtpMockNotice:
+    "عرض تجريبي: تم التحقق من الرمز. إعادة تعيين كلمة المرور غير متصلة بعد.",
+
+  // Password reset success
+  passwordResetSuccessTitle: "إعادة تعيين كلمة المرور",
+  passwordResetSuccessDescription:
+    "يمكنك الآن تسجيل الدخول باستخدام كلمة المرور الجديدة.",
+
   register: {
     title: "إنشاء حساب شركتك",
     description: "سجّل شركتك وابدأ بإدارة مكتبك الافتراضي.",
