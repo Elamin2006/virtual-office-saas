@@ -6,5 +6,16 @@ export const translations = {
   ar,
 } as const;
 
-export type TranslationKey = keyof typeof en;
+type Join<K extends string, P> = P extends string ? `${K}.${P}` : never;
+
+type NestedTranslationKeys<T> = {
+  [K in keyof T & string]: T[K] extends string
+    ? K
+    : T[K] extends Record<string, unknown>
+      ? Join<K, NestedTranslationKeys<T[K]>>
+      : never;
+}[keyof T & string];
+
+export type TranslationKey = NestedTranslationKeys<typeof en>;
+
 export type Language = keyof typeof translations;

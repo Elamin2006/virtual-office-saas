@@ -1,3 +1,4 @@
+import { lazy } from "react";
 import {
   createBrowserRouter,
   Navigate,
@@ -11,11 +12,18 @@ import { RouteErrorPage } from "./route-error-page";
 import { PATHS, ROUTE_SEGMENTS } from "./paths";
 
 import { AuthLayout } from "@/layouts/auth-layout";
-import { DashboardLayout } from "@/layouts/dashboard-layout";
 
-import  LoginPage  from "@/features/auth/pages/login-page";
-import  ForgotPasswordPage  from "@/features/auth/pages/forgot-password-page";
-import { NotFoundPage } from "@/features/shared/pages/not-found-page";
+const LoginPage = lazy(() => import("@/features/auth/pages/login-page"));
+const ForgotPasswordPage = lazy(
+  () => import("@/features/auth/pages/forgot-password-page"),
+);
+const RegisterPage = lazy(() => import("@/features/auth/pages/register-page"));
+
+const NotFoundPage = lazy(() =>
+  import("@/features/shared/pages/not-found-page").then((module) => ({
+    default: module.NotFoundPage,
+  })),
+);
 
 const routes: RouteObject[] = [
   {
@@ -35,6 +43,10 @@ const routes: RouteObject[] = [
             element: <AuthLayout />,
             children: [
               {
+                path: ROUTE_SEGMENTS.register,
+                element: <RegisterPage />,
+              },
+              {
                 path: ROUTE_SEGMENTS.login,
                 element: <LoginPage />,
               },
@@ -51,16 +63,7 @@ const routes: RouteObject[] = [
       {
         element: <ProtectedRoute />,
         children: [
-          {
-            element: <DashboardLayout />,
-            children: [
-              // {
-              //   path: ROUTE_SEGMENTS.dashboard,
-              //   element: <DashboardPage />,
-              // },
-             
-            ],
-          },
+          // Add protected dashboard routes here.
         ],
       },
 

@@ -1,393 +1,293 @@
-import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeOff } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { useEffect, useMemo } from "react";
+import { useForm } from "react-hook-form";
 
 import {
-  registerSchema,
+  Building2,
+  ChevronDown,
+  LockKeyhole,
+  Phone,
+  UserRound,
+  UsersRound,
+  CheckCircle2,
+} from "lucide-react";
+import { Link } from "react-router-dom";
+
+import { PATHS } from "@/app/router/paths";
+import { Button } from "@/components/ui/button";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { PasswordField } from "@/features/auth/components/password-field";
+import {
+  createRegisterSchema,
   type RegisterFormValues,
-} from "../schemas/register.schema";
+} from "@/features/auth/schemas/register.schema";
+import { useTranslation } from "@/i18n/use-translation";
 
-// =========================================
-// FIELD WRAPPER
-// =========================================
+export function RegisterForm() {
+   const { t, language } = useTranslation();
 
-interface FieldWrapperProps {
-  id: string;
-  label: string;
-  error?: string;
-  children: React.ReactNode;
-}
+  const schema = useMemo(() => createRegisterSchema(t), [t]);
 
-function FieldWrapper({ id, label, error, children }: FieldWrapperProps) {
-  return (
-    <div className="form-field">
-      <label htmlFor={id} className="form-label">
-        {label}
-      </label>
-
-      {children}
-
-      {error && (
-        <p id={`${id}-error`} role="alert" className="form-error">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
-
-// =========================================
-// REGISTER FORM
-// =========================================
-
-function RegisterForm() {
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-
-  const {
-    control,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<RegisterFormValues>({
-    resolver: zodResolver(registerSchema),
-    mode: "onTouched",
+  const form = useForm<RegisterFormValues>({
+    resolver: zodResolver(schema),
     defaultValues: {
       companyName: "",
       fullName: "",
-      phoneCountryCode: "+20",
+      phoneCountryCode: "+249",
       phoneNumber: "",
       password: "",
       confirmPassword: "",
       studentCount: "21-50",
       acceptTerms: false,
     },
+    mode: "onBlur",
   });
 
-  const onSubmit = async (values: RegisterFormValues) => {
-    
-    console.info("Registration form validated:", {
-      ...values,
-      password: "[REDACTED]",
-      confirmPassword: "[REDACTED]",
-    });
+  const { clearErrors } = form;
 
-    setSubmitted(true);
-  };
+  useEffect(() => {
+    clearErrors();
+  }, [language, clearErrors]);
+
+  function onSubmit(values: RegisterFormValues) {
+    console.info("Registration form submitted:", values);
+  }
+
+  const { errors } = form.formState;
 
   return (
-    <div className="w-full max-w-160">
-      {/* Navigation */}
+    <form
+      noValidate
+      onSubmit={form.handleSubmit(onSubmit)}
+      className="flex h-full min-h-0 flex-col gap-[clamp(0.35rem,1dvh,0.75rem)]"
+    >
+      {form.formState.isSubmitSuccessful && (
+        <div
+          role="status"
+                  className="flex items-start gap-2 rounded-lg border border-emerald-200
+           bg-emerald-50 p-2.5 text-emerald-800 dark:border-emerald-900
+            dark:bg-emerald-950/30 dark:text-emerald-300"
+        >
+          <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
 
-      <a
-        href="/sign-in"
-        className="mb-7 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <span aria-hidden="true">←</span>
-        Back to sign in
-      </a>
+          <div>
+            <p className="text-xs font-semibold">{t("register.title")}</p>
 
-      {/* Header */}
+            <p className="mt-0.5 text-xs leading-4">
+              {t("register.description")}
+            </p>
+          </div>
+        </div>
+      )}
 
-      <div className="mb-7 space-y-3">
-        <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-          Register your company
-        </h1>
+      <div className="grid grid-cols-2 gap-x-3 gap-y-4">
+        {/* Company name */}
+        <Field data-invalid={Boolean(errors.companyName)}>
+          <FieldLabel htmlFor="companyName">
+            {t("register.fields.companyName")}
+          </FieldLabel>
 
-        <p className="max-w-lg text-base leading-6 text-muted-foreground">
-          Send a request. Once an admin approves it, you can sign in and create
-          accounts for your students.
-        </p>
-      </div>
+          <div className="relative min-w-0">
+            <Building2 className="pointer-events-none absolute inset-s-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
 
-      {/* Form */}
-
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
-        {/* Company Name */}
-
-        <Controller
-          name="companyName"
-          control={control}
-          render={({ field, fieldState }) => (
-            <FieldWrapper
+            <Input
               id="companyName"
-              label="Company name"
-              error={fieldState.error?.message}
-            >
-              <Input
-                {...field}
-                id="companyName"
-                placeholder="Enter company name"
-                autoComplete="organization"
-                aria-invalid={fieldState.invalid}
-                aria-describedby={
-                  fieldState.error ? "companyName-error" : undefined
-                }
-              />
-            </FieldWrapper>
-          )}
-        />
-
-        {/* Full Name */}
-
-        <Controller
-          name="fullName"
-          control={control}
-          render={({ field, fieldState }) => (
-            <FieldWrapper
-              id="fullName"
-              label="Your full name"
-              error={fieldState.error?.message}
-            >
-              <Input
-                {...field}
-                id="fullName"
-                placeholder="Enter your full name"
-                autoComplete="name"
-                aria-invalid={fieldState.invalid}
-                aria-describedby={
-                  fieldState.error ? "fullName-error" : undefined
-                }
-              />
-            </FieldWrapper>
-          )}
-        />
-
-        {/* Phone Number */}
-
-        <div className="form-field">
-          <label htmlFor="phoneNumber" className="form-label">
-            Phone number
-          </label>
-
-          <div className="grid grid-cols-[108px_minmax(0,1fr)] gap-2">
-            <Controller
-              name="phoneCountryCode"
-              control={control}
-              render={({ field, fieldState }) => (
-                <select
-                  {...field}
-                  aria-label="Country calling code"
-                  aria-invalid={fieldState.invalid}
-                  className="form-control px-3"
-                >
-                  <option value="+20">+20</option>
-                  <option value="+249">+249</option>
-                  <option value="+1">+1</option>
-                  <option value="+44">+44</option>
-                </select>
-              )}
-            />
-
-            <Controller
-              name="phoneNumber"
-              control={control}
-              render={({ field, fieldState }) => (
-                <Input
-                  {...field}
-                  id="phoneNumber"
-                  type="tel"
-                  placeholder="111 222 3334"
-                  autoComplete="tel-national"
-                  aria-invalid={fieldState.invalid}
-                  aria-describedby={
-                    fieldState.error ? "phoneNumber-error" : undefined
-                  }
-                />
-              )}
+              autoComplete="organization"
+              placeholder={t("register.placeholders.companyName")}
+              aria-invalid={Boolean(errors.companyName)}
+              className="h-[clamp(2.25rem,4.8dvh,2.75rem)] border-gray-400 ps-9 placeholder:text-xs"
+              {...form.register("companyName")}
             />
           </div>
 
-          {errors.phoneCountryCode && (
-            <p role="alert" className="form-error">
-              {errors.phoneCountryCode.message}
-            </p>
-          )}
+          <FieldError>{errors.companyName?.message}</FieldError>
+        </Field>
 
-          {errors.phoneNumber && (
-            <p id="phoneNumber-error" role="alert" className="form-error">
-              {errors.phoneNumber.message}
-            </p>
-          )}
-        </div>
+        {/* Full name */}
+        <Field data-invalid={Boolean(errors.fullName)}>
+          <FieldLabel htmlFor="fullName">
+            {t("register.fields.fullName")}
+          </FieldLabel>
+
+          <div className="relative min-w-0">
+            <UserRound className="pointer-events-none absolute inset-s-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+
+            <Input
+              id="fullName"
+              autoComplete="name"
+              placeholder={t("register.placeholders.fullName")}
+              aria-invalid={Boolean(errors.fullName)}
+              className="h-[clamp(2.25rem,4.8dvh,2.75rem)] border-gray-400 ps-9 placeholder:text-xs"
+              {...form.register("fullName")}
+            />
+          </div>
+
+          <FieldError>{errors.fullName?.message}</FieldError>
+        </Field>
+
+        {/* Phone number */}
+        <Field
+          data-invalid={
+            Boolean(errors.phoneCountryCode) || Boolean(errors.phoneNumber)
+          }
+          className="col-span-2"
+        >
+          <FieldLabel htmlFor="phoneNumber">
+            {t("register.fields.phone")}
+          </FieldLabel>
+
+          <div dir="ltr" className="flex gap-2">
+            <Input
+              id="phoneCountryCode"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel-country-code"
+              aria-label={t("register.fields.phone")}
+              placeholder="+249"
+              aria-invalid={Boolean(errors.phoneCountryCode)}
+              className="h-[clamp(2.25rem,4.8dvh,2.75rem)] w-20 shrink-0 border-gray-400 text-center placeholder:text-xs"
+              {...form.register("phoneCountryCode")}
+            />
+
+            <div className="relative min-w-0 flex-1">
+              <Phone className="pointer-events-none absolute inset-s-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+
+              <Input
+                id="phoneNumber"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel-national"
+                placeholder={t("register.placeholders.phone")}
+                aria-invalid={Boolean(errors.phoneNumber)}
+                className="h-[clamp(2.25rem,4.8dvh,2.75rem)] border-gray-400 ps-9 placeholder:text-xs"
+                {...form.register("phoneNumber")}
+              />
+            </div>
+          </div>
+
+          <FieldError>
+            {errors.phoneCountryCode?.message || errors.phoneNumber?.message}
+          </FieldError>
+        </Field>
 
         {/* Password */}
-
-        <Controller
+        <PasswordField
+          control={form.control}
           name="password"
-          control={control}
-          render={({ field, fieldState }) => (
-            <FieldWrapper
-              id="password"
-              label="Password"
-              error={fieldState.error?.message}
-            >
-              <div className="relative">
-                <Input
-                  {...field}
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Enter your password"
-                  autoComplete="new-password"
-                  className="pr-12"
-                  aria-invalid={fieldState.invalid}
-                  aria-describedby={
-                    fieldState.error ? "password-error" : undefined
-                  }
-                />
-
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((current) => !current)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="form-password-toggle"
-                >
-                  {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
-                </button>
-              </div>
-            </FieldWrapper>
-          )}
+          id="password"
+          label={t("register.fields.password")}
+          placeholder={t("register.placeholders.password")}
+          autoComplete="new-password"
+          leadingIcon={<LockKeyhole className="size-4" />}
+          inputClassName="h-[clamp(2.25rem,4.8dvh,2.75rem)] border-gray-400 ps-9 placeholder:text-xs"
         />
 
-        {/* Confirm Password */}
-
-        <Controller
+        {/* Confirm password */}
+        <PasswordField
+          control={form.control}
           name="confirmPassword"
-          control={control}
-          render={({ field, fieldState }) => (
-            <FieldWrapper
-              id="confirmPassword"
-              label="Confirm Password"
-              error={fieldState.error?.message}
-            >
-              <div className="relative">
-                <Input
-                  {...field}
-                  id="confirmPassword"
-                  type={showConfirmPassword ? "text" : "password"}
-                  placeholder="Confirm your password"
-                  autoComplete="new-password"
-                  className="pr-12"
-                  aria-invalid={fieldState.invalid}
-                  aria-describedby={
-                    fieldState.error ? "confirmPassword-error" : undefined
-                  }
-                />
-
-                <button
-                  type="button"
-                  onClick={() => setShowConfirmPassword((current) => !current)}
-                  aria-label={
-                    showConfirmPassword
-                      ? "Hide confirm password"
-                      : "Show confirm password"
-                  }
-                  className="form-password-toggle"
-                >
-                  {showConfirmPassword ? (
-                    <EyeOff size={19} />
-                  ) : (
-                    <Eye size={19} />
-                  )}
-                </button>
-              </div>
-            </FieldWrapper>
-          )}
+          id="confirmPassword"
+          label={t("register.fields.confirmPassword")}
+          placeholder={t("register.placeholders.confirmPassword")}
+          autoComplete="new-password"
+          leadingIcon={<LockKeyhole className="size-4" />}
+          inputClassName="h-[clamp(2.25rem,4.8dvh,2.75rem)] border-gray-400 ps-9 placeholder:text-xs"
         />
 
-        {/* Student Count */}
-
-        <Controller
-          name="studentCount"
-          control={control}
-          render={({ field, fieldState }) => (
-            <FieldWrapper
-              id="studentCount"
-              label="Number of students"
-              error={fieldState.error?.message}
-            >
-              <select
-                {...field}
-                id="studentCount"
-                aria-invalid={fieldState.invalid}
-                className="form-control"
-              >
-                <option value="1-10">1–10</option>
-                <option value="11-20">11–20</option>
-                <option value="21-50">21–50</option>
-                <option value="51-100">51–100</option>
-                <option value="100+">100+</option>
-              </select>
-            </FieldWrapper>
-          )}
-        />
-
-        {/* Terms & Conditions */}
-
-        <Controller
-          name="acceptTerms"
-          control={control}
-          render={({ field, fieldState }) => (
-            <div className="space-y-2">
-              <label className="flex cursor-pointer items-start gap-3 text-sm text-muted-foreground">
-                <input
-                  type="checkbox"
-                  checked={field.value}
-                  onChange={field.onChange}
-                  onBlur={field.onBlur}
-                  ref={field.ref}
-                  className="form-checkbox"
-                  aria-invalid={fieldState.invalid}
-                  aria-describedby={
-                    fieldState.error ? "acceptTerms-error" : undefined
-                  }
-                />
-
-                <span>
-                  I agree to the{" "}
-                  <a href="/terms" className="form-link">
-                    Terms
-                  </a>{" "}
-                  and{" "}
-                  <a href="/privacy" className="form-link">
-                    Privacy policy
-                  </a>
-                </span>
-              </label>
-
-              {fieldState.error && (
-                <p id="acceptTerms-error" role="alert" className="form-error">
-                  {fieldState.error.message}
-                </p>
-              )}
-            </div>
-          )}
-        />
-
-        {/* Submit */}
-
-        <Button
-          type="submit"
-          disabled={isSubmitting}
-          className="h-12! w-full! max-w-none! text-base"
+        {/* Student count */}
+        <Field
+          data-invalid={Boolean(errors.studentCount)}
+          className="col-span-2"
         >
-          {isSubmitting ? "Sending..." : "Send request"}
-        </Button>
+          <FieldLabel htmlFor="studentCount">
+            {t("register.fields.studentCount")}
+          </FieldLabel>
 
-        {/* Submission Feedback */}
+          <div className="relative">
+            <UsersRound className="pointer-events-none absolute inset-s-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
 
-        {submitted && (
-          <p role="status" className="form-success">
-            Form validated successfully. No data was sent.
-          </p>
-        )}
-      </form>
-    </div>
+            <select
+              id="studentCount"
+              aria-invalid={Boolean(errors.studentCount)}
+              className="h-[clamp(2.25rem,4.8dvh,2.75rem)] w-full appearance-none rounded-lg border border-gray-400 bg-background ps-9 pe-9 text-sm text-foreground outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20"
+              {...form.register("studentCount")}
+            >
+              <option value="1-20">
+                {t("register.options.studentCount.1-20")}
+              </option>
+
+              <option value="21-50">
+                {t("register.options.studentCount.21-50")}
+              </option>
+
+              <option value="51-100">
+                {t("register.options.studentCount.51-100")}
+              </option>
+
+              <option value="100+">
+                {t("register.options.studentCount.100+")}
+              </option>
+            </select>
+
+            <ChevronDown className="pointer-events-none absolute inset-e-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          </div>
+
+          <FieldError>{errors.studentCount?.message}</FieldError>
+        </Field>
+      </div>
+
+      {/* Terms and conditions */}
+      <Field data-invalid={Boolean(errors.acceptTerms)} className="gap-1">
+        <div className="flex items-start gap-2">
+          <input
+            id="acceptTerms"
+            type="checkbox"
+            className="mt-1 size-4 shrink-0 cursor-pointer rounded border-input accent-primary"
+            aria-invalid={Boolean(errors.acceptTerms)}
+            {...form.register("acceptTerms")}
+          />
+
+          <label
+            htmlFor="acceptTerms"
+            className="cursor-pointer text-xs leading-5 text-muted-foreground"
+          >
+            {t("register.terms.agreement")}{" "}
+            <span className="font-medium text-foreground">
+              {t("register.terms.terms")}
+            </span>{" "}
+            {t("register.terms.and")}{" "}
+            <span className="font-medium text-foreground">
+              {t("register.terms.privacy")}
+            </span>
+          </label>
+        </div>
+
+        <FieldError>{errors.acceptTerms?.message}</FieldError>
+      </Field>
+
+      {/* Submit */}
+      <Button
+        type="submit"
+        size="56"
+        disabled={form.formState.isSubmitting}
+        className="h-[clamp(2.5rem,5dvh,3rem)]! w-full! max-w-none! mt-5 shrink-0"
+      >
+        {form.formState.isSubmitting
+          ? t("register.actions.submitting")
+          : t("register.actions.submit")}
+      </Button>
+
+      {/* Login navigation */}
+      <p className="text-center text-xs leading-5 text-muted-foreground">
+        {t("register.actions.alreadyHaveAccount")}{" "}
+        <Link
+          to={PATHS.login}
+          className="font-semibold text-primary underline-offset-4 hover:underline"
+        >
+          {t("register.actions.login")}
+        </Link>
+      </p>
+    </form>
   );
 }
-
-export default RegisterForm;

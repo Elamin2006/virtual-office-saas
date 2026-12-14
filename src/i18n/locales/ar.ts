@@ -37,6 +37,90 @@ const ar = {
   languageToggle: "English",
   invalidEmail: "يرجى إدخال بريد إلكتروني صحيح.",
   invalidPassword: "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.",
+  phoneNumber: "رقم الهاتف",
+  phonePlaceholder: "5X XXX XXXX",
+  countryCode: "رمز الدولة",
+  countryEgypt: "مصر",
+  countryUae: "الإمارات العربية المتحدة",
+  countrySudan: "السودان",
+  invalidPhone: "يرجى إدخال رقم هاتف صحيح.",
+  pendingApproval:
+    "لا يزال حساب {company} في انتظار موافقة المسؤول. يمكنك تسجيل الدخول فور الموافقة عليه.",
+  formValidNotice: "البيانات صحيحة. تسجيل الدخول غير متصل بعد.",
+  or: "أو",
+  registerCompany: "سجّل شركتك",
+  studentsNotice:
+    "لا يحتاج الطلاب إلى التسجيل. سجّل الدخول بالحساب الذي أنشأته لك شركتك.",
+  testimonialQuote:
+    "توقفنا عن ملاحقة كشوف الحضور. أصبح التقرير جاهزاً قبل انتهاء الجلسة.",
+  testimonialAuthor: "منى عادل، مسؤولة البرنامج في معسكر مسار",
+  sendCode: "إرسال الرمز",
+  invalidPhoneNumber: "يرجى إدخال رقم هاتف صحيح.",
+  codeRequestMock: "عرض تجريبي: تم إرسال طلب رمز التحقق بنجاح.",
+  register: {
+    title: "إنشاء حساب شركتك",
+    description: "سجّل شركتك وابدأ بإدارة مكتبك الافتراضي.",
+
+    fields: {
+      companyName: "اسم الشركة",
+      fullName: "الاسم الكامل",
+      phone: "رقم الهاتف",
+      password: "كلمة المرور",
+      confirmPassword: "تأكيد كلمة المرور",
+      studentCount: "عدد الطلاب",
+    },
+
+    placeholders: {
+      companyName: "أدخل اسم الشركة",
+      fullName: "أدخل اسمك الكامل",
+      phone: "أدخل رقم هاتفك",
+      password: "أنشئ كلمة مرور",
+      confirmPassword: "أعد إدخال كلمة المرور",
+      studentCount: "اختر عدد الطلاب",
+    },
+
+    options: {
+      studentCount: {
+        "1-20": "من 1 إلى 20 طالباً",
+        "21-50": "من 21 إلى 50 طالباً",
+        "51-100": "من 51 إلى 100 طالب",
+        "100+": "أكثر من 100 طالب",
+      },
+    },
+
+    terms: {
+      agreement: "أوافق على",
+      terms: "الشروط والأحكام",
+      and: "و",
+      privacy: "سياسة الخصوصية",
+    },
+
+    actions: {
+      submit: "إنشاء الحساب",
+      submitting: "جارٍ إنشاء الحساب...",
+      alreadyHaveAccount: "لديك حساب بالفعل؟",
+      login: "تسجيل الدخول",
+    },
+
+    validation: {
+      companyNameRequired: "اسم الشركة مطلوب.",
+      fullNameRequired: "الاسم الكامل مطلوب.",
+      phoneRequired: "رقم الهاتف مطلوب.",
+      invalidPhone: "يرجى إدخال رقم هاتف صحيح.",
+      passwordRequired: "كلمة المرور مطلوبة.",
+      passwordMinLength: "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
+      confirmPasswordRequired: "يرجى تأكيد كلمة المرور.",
+      passwordMismatch: "كلمتا المرور غير متطابقتين.",
+      studentCountRequired: "يرجى اختيار عدد الطلاب.",
+      termsRequired: "يجب الموافقة على الشروط والأحكام.",
+    },
+
+    visual: {
+      imageAlt: "رسم توضيحي لمنصة Cirvo للمكاتب الافتراضية",
+      heading: "مكتبك الافتراضي، أصبح أبسط.",
+      description: "اجمع فريقك وأدر مساحة عملك من مكان واحد.",
+    },
+  },
 } as const;
 
 export default ar;

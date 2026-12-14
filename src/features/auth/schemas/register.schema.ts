@@ -1,49 +1,61 @@
 import { z } from "zod";
 
-export const registerSchema = z
-  .object({
-    companyName: z
-      .string()
-      .trim()
-      .min(2, "Company name must contain at least 2 characters")
-      .max(100, "Company name is too long"),
+import type { TranslationKey } from "@/i18n/translations";
 
-    fullName: z
-      .string()
-      .trim()
-      .min(2, "Full name must contain at least 2 characters")
-      .max(100, "Full name is too long"),
+type Translate = (key: TranslationKey) => string;
 
-    phoneCountryCode: z
-      .string()
-      .regex(/^\+\d{1,4}$/, "Select a valid country code"),
+export function createRegisterSchema(t: Translate) {
+  return z
+    .object({
+      companyName: z
+        .string()
+        .trim()
+        .min(1, t("register.validation.companyNameRequired")),
 
-    phoneNumber: z
-      .string()
-      .trim()
-      .regex(/^\d[\d\s-]{5,14}$/, "Enter a valid phone number"),
+      fullName: z
+        .string()
+        .trim()
+        .min(1, t("register.validation.fullNameRequired")),
 
-    password: z.string().min(8, "Password must contain at least 8 characters"),
+      phoneCountryCode: z
+        .string()
+        .trim()
+        .regex(/^\+\d{1,4}$/, t("register.placeholders.phone")),
 
-    confirmPassword: z.string().min(1, "Please confirm your password"),
+      phoneNumber: z
+        .string()
+        .trim()
+        .min(1, t("register.validation.phoneRequired"))
+        .regex(/^\d[\d\s-]{5,14}$/, t("register.validation.invalidPhone")),
 
-    studentCount: z.enum(["1-10", "11-20", "21-50", "51-100", "100+"]),
+      password: z
+        .string()
+        .min(1, t("register.validation.passwordRequired"))
+        .min(8, t("register.validation.passwordMinLength")),
 
-    acceptTerms: z
-      .boolean()
-      .refine(
-        (value) => value === true,
-        "You must accept the Terms and Privacy Policy",
-      ),
-  })
-  .superRefine((data, ctx) => {
-    if (data.password !== data.confirmPassword) {
-      ctx.addIssue({
-        code: "custom",
-        message: "Passwords do not match",
-        path: ["confirmPassword"],
-      });
-    }
-  });
+      confirmPassword: z
+        .string()
+        .min(1, t("register.validation.confirmPasswordRequired")),
 
-export type RegisterFormValues = z.infer<typeof registerSchema>;
+      studentCount: z.enum(["1-20", "21-50", "51-100", "100+"], {
+        error: t("register.validation.studentCountRequired"),
+      }),
+
+      acceptTerms: z
+        .boolean()
+        .refine((accepted) => accepted, t("register.validation.termsRequired")),
+    })
+    .superRefine((values, context) => {
+      if (values.password !== values.confirmPassword) {
+        context.addIssue({
+          code: "custom",
+          path: ["confirmPassword"],
+          message: t("register.validation.passwordMismatch"),
+        });
+      }
+    });
+}
+
+export type RegisterFormValues = z.infer<
+  ReturnType<typeof createRegisterSchema>
+>;
