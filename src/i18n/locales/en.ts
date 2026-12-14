@@ -58,6 +58,29 @@ const en = {
   invalidPhoneNumber: "Please enter a valid phone number.",
   codeRequestMock:
     "Demo: your verification code request was submitted successfully.",
+
+  // Verify OTP / reset password
+  changeNumber: "Change number",
+  verifyOtpDescription:
+    "Enter the phone number on your account. We'll text you a 4-digit code.",
+  verificationCode: "Verification code",
+  newPassword: "New password",
+  newPasswordPlaceholder: "At least 8 characters",
+  verify: "Verify",
+  verifying: "Verifying…",
+  resendPrompt: "Didn't get it?",
+  resendIn: "Resend in {seconds}s",
+  resendAction: "Resend",
+  invalidOtp: "Enter the 4-digit code.",
+  invalidNewPassword: "Password must contain at least 8 characters.",
+  verifyOtpMockNotice:
+    "Demo: the code was verified. Password reset is not connected yet.",
+
+  // Password reset success
+  passwordResetSuccessTitle: "Password reset",
+  passwordResetSuccessDescription:
+    "You can now sign in with your new password.",
+
   register: {
     title: "Create your company account",
     description:
