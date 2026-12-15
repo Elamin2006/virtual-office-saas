@@ -5,6 +5,7 @@ export const ROUTE_SEGMENTS = {
   verifyOtp: "verify-otp",
   passwordReset: "password-reset",
   dashboard: "dashboard",
+  authorizationDemo: "authorization-demo",
 } as const;
 
 export const PATHS = {
@@ -15,4 +16,5 @@ export const PATHS = {
   verifyOtp: `/${ROUTE_SEGMENTS.verifyOtp}`,
   passwordReset: `/${ROUTE_SEGMENTS.passwordReset}`,
   dashboard: `/${ROUTE_SEGMENTS.dashboard}`,
+  authorizationDemo: `/${ROUTE_SEGMENTS.authorizationDemo}`,
 } as const;
