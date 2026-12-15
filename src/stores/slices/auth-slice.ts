@@ -11,9 +11,9 @@ interface AuthState {
   isAuthenticated: boolean;
 }
 
-const AUTH_STORAGE_KEY = "cirvo.mock-auth";
+export const AUTH_STORAGE_KEY = "cirvo.mock-auth";
 
-function isAuthUser(value: unknown): value is AuthUser {
+export function isAuthUser(value: unknown): value is AuthUser {
   if (typeof value !== "object" || value === null) {
     return false;
   }
@@ -27,31 +27,9 @@ function isAuthUser(value: unknown): value is AuthUser {
   );
 }
 
-function getInitialUser(): AuthUser | null {
-  if (typeof window === "undefined") {
-    return null;
-  }
-
-  try {
-    const storedUser = localStorage.getItem(AUTH_STORAGE_KEY);
-
-    if (!storedUser) {
-      return null;
-    }
-
-    const parsedUser: unknown = JSON.parse(storedUser);
-
-    return isAuthUser(parsedUser) ? parsedUser : null;
-  } catch {
-    return null;
-  }
-}
-
-const initialUser = getInitialUser();
-
 const initialState: AuthState = {
-  user: initialUser,
-  isAuthenticated: initialUser !== null,
+  user: null,
+  isAuthenticated: false,
 };
 
 const authSlice = createSlice({
@@ -63,6 +41,11 @@ const authSlice = createSlice({
       state.isAuthenticated = true;
     },
 
+    restoreAuthUser(state, action: PayloadAction<AuthUser | null>) {
+      state.user = action.payload;
+      state.isAuthenticated = action.payload !== null;
+    },
+
     logout(state) {
       state.user = null;
       state.isAuthenticated = false;
@@ -70,6 +53,6 @@ const authSlice = createSlice({
   },
 });
 
-export const { loginSuccess, logout } = authSlice.actions;
+export const { loginSuccess, restoreAuthUser, logout } = authSlice.actions;
 
 export default authSlice.reducer;

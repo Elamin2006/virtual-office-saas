@@ -1,28 +1,30 @@
-import artPanel from "@/assets/images/Art panel.png";
-import logoMark from "@/assets/images/Art panel.png";
-import { useTranslation } from "@/i18n/use-translation";
+"use client";
 
-// The panel background has no matching global token, so it lives here.
-// const PANEL_BACKGROUND =
-//   "radial-gradient(ellipse 60% 55% at 50% 50%, #352768 0%, #231f50 50%, #0f1631 100%)";
+import Image from "next/image";
+
+import artPanel from "@/assets/images/Art panel.png";
+import logoMark from "@/assets/images/Mark.png";
+import { useTranslation } from "@/i18n/use-translation";
 
 export function AuthBrandPanel() {
   const { t } = useTranslation();
 
   return (
     <aside
-      className="relative hidden md:flex md:flex-col overflow-hidden px-5 py-3 text-white sm:px-10 
-      lg:min-h-0 lg:pt-[clamp(1rem,4.33dvh,2.4375rem)] lg:pb-[clamp(1.5rem,9.45dvh,5.3125rem)]"
-      // style={{ background: PANEL_BACKGROUND }}
+      className="relative hidden overflow-hidden px-5 py-3 text-white sm:px-10
+      md:flex md:flex-col lg:min-h-0 lg:pt-[clamp(1rem,4.33dvh,2.4375rem)]
+      lg:pb-[clamp(1.5rem,9.45dvh,5.3125rem)]"
     >
       <div
         dir="ltr"
         className="relative z-10 flex items-center gap-3 self-start"
       >
-        <img
+        <Image
           src={logoMark}
           alt=""
           aria-hidden="true"
+          width={32}
+          height={32}
           className="size-8 shrink-0 object-contain"
         />
 
@@ -31,13 +33,15 @@ export function AuthBrandPanel() {
         </span>
       </div>
 
-      {/* Artwork fills the available panel space. */}
       <div className="absolute inset-0">
-        <img
+        <Image
           src={artPanel}
           alt=""
           aria-hidden="true"
-          className="size-full object-cover"
+          fill
+          priority
+          sizes="(min-width: 768px) 45vw, 0px"
+          className="object-cover"
         />
       </div>
 
@@ -46,7 +50,10 @@ export function AuthBrandPanel() {
           {t("testimonialQuote")}
         </blockquote>
 
-        <figcaption className="body-md-regular mt-[clamp(0.5rem,calc(5.33dvh-1.5rem),1.5rem)] text-gray-400">
+        <figcaption
+          className="body-md-regular mt-[clamp(0.5rem,calc(5.33dvh-1.5rem),1.5rem)]
+          text-gray-400"
+        >
           {t("testimonialAuthor")}
         </figcaption>
       </figure>

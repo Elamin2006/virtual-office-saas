@@ -1,3 +1,5 @@
+"use client";
+
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { Check, ChevronDown } from "lucide-react";
 import type { ComponentProps } from "react";
@@ -22,6 +24,7 @@ function SelectTrigger({
       {...props}
     >
       {children}
+
       <SelectPrimitive.Icon className="text-muted-foreground">
         <ChevronDown aria-hidden="true" size={16} />
       </SelectPrimitive.Icon>
@@ -74,6 +77,7 @@ function SelectItem({
       <SelectPrimitive.ItemText className="flex items-center gap-2">
         {children}
       </SelectPrimitive.ItemText>
+
       <SelectPrimitive.ItemIndicator>
         <Check aria-hidden="true" size={16} />
       </SelectPrimitive.ItemIndicator>

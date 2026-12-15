@@ -1,9 +1,11 @@
+"use client";
+
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 import type { ReactNode } from "react";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 const buttonTypography = [
   "font-sans",
@@ -61,27 +63,19 @@ const buttonVariants = cva(
 
       size: {
         "32": "button-size-32",
-
         "40": "button-size-40",
-
         "48": "button-size-48",
-
         "56": "button-size-56",
 
         default: "h-8 gap-1.5 px-2.5",
-
         xs: "h-6 gap-1 px-2 text-xs",
-
         sm: "h-7 gap-1 px-2.5",
-
         lg: "h-9 gap-1.5 px-2.5",
-
         icon: "size-8",
       },
 
       shape: {
         button: "",
-
         icon: "button-shape-icon",
       },
     },
@@ -108,38 +102,24 @@ const buttonVariants = cva(
   },
 );
 
-
 type ButtonProps = ButtonPrimitive.Props &
   VariantProps<typeof buttonVariants> & {
     leftIcon?: boolean;
-
     rightIcon?: boolean;
-
     iconPosition?: "left" | "right";
-
     children?: ReactNode;
   };
 
-
 function Button({
   className,
-
   variant = "primary",
-
   size = "56",
-
   shape = "button",
-
   leftIcon = false,
-
   rightIcon = false,
-
   iconPosition = "right",
-
   children = "Button",
-
   disabled,
-
   ...props
 }: ButtonProps) {
   const isIconButton = shape === "icon";

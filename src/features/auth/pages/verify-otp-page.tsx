@@ -1,7 +1,9 @@
-import { ArrowLeft } from "lucide-react";
-import { Link } from "react-router-dom";
+"use client";
 
-import { PATHS } from "@/app/router/paths";
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
+
+import { PATHS } from "@/lib/paths";
 import { VerifyOtpForm } from "@/features/auth/components/verify-otp-form";
 import { useTranslation } from "@/i18n/use-translation";
 
@@ -11,7 +13,7 @@ export default function VerifyOtpPage() {
   return (
     <section aria-labelledby="verify-otp-title" className="w-full">
       <Link
-        to={PATHS.forgotPassword}
+        href={PATHS.forgotPassword}
         className="body-sm-medium inline-flex items-center gap-2 text-gray-500 transition-colors hover:text-foreground"
       >
         <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />

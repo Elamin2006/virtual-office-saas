@@ -1,7 +1,9 @@
-import { Check } from "lucide-react";
-import { Link } from "react-router-dom";
+"use client";
 
-import { PATHS } from "@/app/router/paths";
+import { Check } from "lucide-react";
+import Link from "next/link";
+
+import { PATHS } from "@/lib/paths";
 import { buttonVariants } from "@/components/ui/button";
 import { useTranslation } from "@/i18n/use-translation";
 import { cn } from "@/lib/utils";
@@ -29,7 +31,7 @@ export default function PasswordResetPage() {
       </p>
 
       <Link
-        to={PATHS.login}
+        href={PATHS.login}
         className={cn(
           buttonVariants({ variant: "primary", size: "48" }),
           "mt-8 h-12! w-full! text-body-lg! font-normal! lowercase",

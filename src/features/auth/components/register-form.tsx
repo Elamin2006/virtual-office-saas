@@ -1,19 +1,20 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useMemo } from "react";
-import { useForm } from "react-hook-form";
+"use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Building2,
   ChevronDown,
+  CheckCircle2,
   LockKeyhole,
   Phone,
   UserRound,
   UsersRound,
-  CheckCircle2,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
+import { useEffect, useMemo } from "react";
+import { useForm } from "react-hook-form";
 
-import { PATHS } from "@/app/router/paths";
+import { PATHS } from "@/lib/paths";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -25,7 +26,7 @@ import {
 import { useTranslation } from "@/i18n/use-translation";
 
 export function RegisterForm() {
-   const { t, language } = useTranslation();
+  const { t, language } = useTranslation();
 
   const schema = useMemo(() => createRegisterSchema(t), [t]);
 
@@ -65,15 +66,12 @@ export function RegisterForm() {
       {form.formState.isSubmitSuccessful && (
         <div
           role="status"
-                  className="flex items-start gap-2 rounded-lg border border-emerald-200
-           bg-emerald-50 p-2.5 text-emerald-800 dark:border-emerald-900
-            dark:bg-emerald-950/30 dark:text-emerald-300"
+          className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-2.5 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300"
         >
           <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
 
           <div>
             <p className="text-xs font-semibold">{t("register.title")}</p>
-
             <p className="mt-0.5 text-xs leading-4">
               {t("register.description")}
             </p>
@@ -82,7 +80,6 @@ export function RegisterForm() {
       )}
 
       <div className="grid grid-cols-2 gap-x-3 gap-y-4">
-        {/* Company name */}
         <Field data-invalid={Boolean(errors.companyName)}>
           <FieldLabel htmlFor="companyName">
             {t("register.fields.companyName")}
@@ -104,7 +101,6 @@ export function RegisterForm() {
           <FieldError>{errors.companyName?.message}</FieldError>
         </Field>
 
-        {/* Full name */}
         <Field data-invalid={Boolean(errors.fullName)}>
           <FieldLabel htmlFor="fullName">
             {t("register.fields.fullName")}
@@ -126,7 +122,6 @@ export function RegisterForm() {
           <FieldError>{errors.fullName?.message}</FieldError>
         </Field>
 
-        {/* Phone number */}
         <Field
           data-invalid={
             Boolean(errors.phoneCountryCode) || Boolean(errors.phoneNumber)
@@ -171,7 +166,6 @@ export function RegisterForm() {
           </FieldError>
         </Field>
 
-        {/* Password */}
         <PasswordField
           control={form.control}
           name="password"
@@ -183,7 +177,6 @@ export function RegisterForm() {
           inputClassName="h-[clamp(2.25rem,4.8dvh,2.75rem)] border-gray-400 ps-9 placeholder:text-xs"
         />
 
-        {/* Confirm password */}
         <PasswordField
           control={form.control}
           name="confirmPassword"
@@ -195,7 +188,6 @@ export function RegisterForm() {
           inputClassName="h-[clamp(2.25rem,4.8dvh,2.75rem)] border-gray-400 ps-9 placeholder:text-xs"
         />
 
-        {/* Student count */}
         <Field
           data-invalid={Boolean(errors.studentCount)}
           className="col-span-2"
@@ -216,15 +208,12 @@ export function RegisterForm() {
               <option value="1-20">
                 {t("register.options.studentCount.1-20")}
               </option>
-
               <option value="21-50">
                 {t("register.options.studentCount.21-50")}
               </option>
-
               <option value="51-100">
                 {t("register.options.studentCount.51-100")}
               </option>
-
               <option value="100+">
                 {t("register.options.studentCount.100+")}
               </option>
@@ -237,7 +226,6 @@ export function RegisterForm() {
         </Field>
       </div>
 
-      {/* Terms and conditions */}
       <Field data-invalid={Boolean(errors.acceptTerms)} className="gap-1">
         <div className="flex items-start gap-2">
           <input
@@ -266,23 +254,21 @@ export function RegisterForm() {
         <FieldError>{errors.acceptTerms?.message}</FieldError>
       </Field>
 
-      {/* Submit */}
       <Button
         type="submit"
         size="56"
         disabled={form.formState.isSubmitting}
-        className="h-[clamp(2.5rem,5dvh,3rem)]! w-full! max-w-none! mt-5 shrink-0"
+        className="mt-5 h-[clamp(2.5rem,5dvh,3rem)]! w-full! max-w-none! shrink-0"
       >
         {form.formState.isSubmitting
           ? t("register.actions.submitting")
           : t("register.actions.submit")}
       </Button>
 
-      {/* Login navigation */}
       <p className="text-center text-xs leading-5 text-muted-foreground">
         {t("register.actions.alreadyHaveAccount")}{" "}
         <Link
-          to={PATHS.login}
+          href={PATHS.login}
           className="font-semibold text-primary underline-offset-4 hover:underline"
         >
           {t("register.actions.login")}

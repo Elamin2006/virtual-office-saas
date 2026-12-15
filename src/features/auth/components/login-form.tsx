@@ -1,9 +1,11 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { Link } from "react-router-dom";
+"use client";
 
-import { PATHS } from "@/app/router/paths";
-import { Button } from "@/components/ui/button";
+import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
+import { useForm } from "react-hook-form";
+
+// import { PATHS } from "@/lib/paths";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { PasswordField } from "@/features/auth/components/password-field";
 import { PhoneNumberField } from "@/features/auth/components/phone-number-field";
 import { PENDING_COMPANY_NAME } from "@/features/auth/data/login-mock";
@@ -12,6 +14,7 @@ import {
   type LoginFormValues,
 } from "@/features/auth/schemas/login.schema";
 import { useTranslation } from "@/i18n/use-translation";
+import { cn } from "@/lib/utils";
 
 export function LoginForm() {
   const { t } = useTranslation();
@@ -53,7 +56,7 @@ export function LoginForm() {
       </div>
 
       <Link
-        to={PATHS.forgotPassword}
+        href="/forgot-password"
         className="body-sm-medium mt-[clamp(0.5rem,calc(5.33dvh-1.5rem),1.5rem)] self-end text-(--action-text-default) hover:text-(--action-text-hover)"
       >
         {t("forgotPassword")}
@@ -91,16 +94,15 @@ export function LoginForm() {
         <span aria-hidden="true" className="h-px flex-1 bg-gray-300" />
       </div>
 
-      {/* No registration route exists yet. */}
-      <Button
-        type="button"
-        variant="outline"
-        size="48"
-        className="mt-[clamp(0.5rem,calc(7.33dvh-2.25rem),1.875rem)] h-[clamp(2.5rem,5.33dvh,3rem)]! w-full! border border-gray-400 bg-transparent text-body-lg! font-normal! text-gray-500"
+      <Link
+        href="/register"
+        className={cn(
+          buttonVariants({ variant: "outline", size: "48" }),
+          "mt-[clamp(0.5rem,calc(7.33dvh-2.25rem),1.875rem)] h-[clamp(2.5rem,5.33dvh,3rem)]! w-full! border border-gray-400 bg-transparent text-body-lg! font-normal! text-gray-500",
+        )}
       >
         {t("registerCompany")}
-      </Button>
-
+      </Link>
       <p className="body-sm-regular mt-[clamp(0.5rem,calc(8dvh-2.5rem),2rem)] px-2 text-gray-500 sm:ps-13 sm:pe-18">
         {t("studentsNotice")}
       </p>
