@@ -1,0 +1,8 @@
+{
+  "app": {
+    "[project]/app/[[...slug]]/page": []
+  },
+  "appUsingSizeAdjust": false,
+  "pages": {},
+  "pagesUsingSizeAdjust": false
+}
