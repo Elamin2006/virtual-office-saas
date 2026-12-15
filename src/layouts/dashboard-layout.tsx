@@ -267,7 +267,7 @@ export function DashboardOverview() {
             className="rounded-2xl border border-border bg-card p-5 shadow-sm"
           >
             <p className="text-sm text-muted-foreground">{card.label}</p>
-            <p className="mt-3 break-words text-xl font-semibold">
+            <p className="mt-3 wrap-break-word text-xl font-semibold">
               {card.value}
             </p>
             <p className="mt-2 text-xs text-muted-foreground">

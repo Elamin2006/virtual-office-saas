@@ -1530,7 +1530,7 @@
     letter-spacing: var(--tracking-widest);
   }
 
-  .break-words {
+  .break-words, .wrap-break-word {
     overflow-wrap: break-word;
   }
 

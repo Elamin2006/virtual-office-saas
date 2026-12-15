@@ -1,6 +1,9 @@
+"use client";
+
 import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router-dom";
 
 import { PATHS } from "@/app/router/paths";
 import { Button } from "@/components/ui/button";
@@ -10,7 +13,7 @@ import { useTranslation } from "@/i18n/use-translation";
 
 export default function ForgotPasswordPage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const form = useForm<LoginFormValues>({
     defaultValues: {
@@ -37,22 +40,20 @@ export default function ForgotPasswordPage() {
       phone: normalizedPhone,
     });
 
-    navigate(PATHS.verifyOtp);
+    router.push(PATHS.verifyOtp);
   }
 
   return (
     <div className="mx-auto w-full max-w-2xl">
       <div className="mx-auto w-full max-w-xl">
-        {/* Back navigation */}
         <Link
-          to={PATHS.login}
+          href={PATHS.login}
           className="mb-7 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="size-4" />
           {t("backToLogin")}
         </Link>
 
-        {/* Page heading */}
         <div className="mb-7">
           <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
             {t("forgotPasswordTitle")}
@@ -63,7 +64,6 @@ export default function ForgotPasswordPage() {
           </p>
         </div>
 
-        {/* Reset password form */}
         <form
           onSubmit={form.handleSubmit(handleSendCode)}
           className="flex flex-col gap-8"

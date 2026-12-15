@@ -1,6 +1,7 @@
 import {
   createBrowserRouter,
   Navigate,
+  Outlet,
   type RouteObject,
 } from "react-router-dom";
 
@@ -46,7 +47,11 @@ const routes: RouteObject[] = [
         element: <PublicRoute />,
         children: [
           {
-            element: <AuthLayout />,
+            element: (
+              <AuthLayout>
+                <Outlet />
+              </AuthLayout>
+            ),
             children: [
               {
                 path: ROUTE_SEGMENTS.register,

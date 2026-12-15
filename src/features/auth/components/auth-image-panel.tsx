@@ -1,7 +1,9 @@
+"use client";
+
 import Image from "next/image";
 
 import artPanel from "@/assets/images/Art panel.png";
-import logoMark from "@/assets/images/Art panel.png";
+import logoMark from "@/assets/images/Mark.png";
 import { useTranslation } from "@/i18n/use-translation";
 
 export function AuthBrandPanel() {
@@ -9,8 +11,9 @@ export function AuthBrandPanel() {
 
   return (
     <aside
-      className="relative hidden md:flex md:flex-col overflow-hidden px-5 py-3 text-white sm:px-10 
-      lg:min-h-0 lg:pt-[clamp(1rem,4.33dvh,2.4375rem)] lg:pb-[clamp(1.5rem,9.45dvh,5.3125rem)]"
+      className="relative hidden overflow-hidden px-5 py-3 text-white sm:px-10
+      md:flex md:flex-col lg:min-h-0 lg:pt-[clamp(1rem,4.33dvh,2.4375rem)]
+      lg:pb-[clamp(1.5rem,9.45dvh,5.3125rem)]"
     >
       <div
         dir="ltr"
@@ -36,7 +39,8 @@ export function AuthBrandPanel() {
           alt=""
           aria-hidden="true"
           fill
-          sizes="(min-width: 768px) 50vw, 0px"
+          priority
+          sizes="(min-width: 768px) 45vw, 0px"
           className="object-cover"
         />
       </div>
@@ -46,7 +50,10 @@ export function AuthBrandPanel() {
           {t("testimonialQuote")}
         </blockquote>
 
-        <figcaption className="body-md-regular mt-[clamp(0.5rem,calc(5.33dvh-1.5rem),1.5rem)] text-gray-400">
+        <figcaption
+          className="body-md-regular mt-[clamp(0.5rem,calc(5.33dvh-1.5rem),1.5rem)]
+          text-gray-400"
+        >
           {t("testimonialAuthor")}
         </figcaption>
       </figure>

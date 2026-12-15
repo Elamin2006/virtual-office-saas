@@ -1,3 +1,5 @@
+"use client";
+
 import { LoginForm } from "@/features/auth/components/login-form";
 import { useTranslation } from "@/i18n/use-translation";
 

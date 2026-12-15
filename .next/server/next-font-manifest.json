@@ -1,5 +1,10 @@
 {
   "app": {
+    "[project]/app/(auth)/forgot-password/page": [],
+    "[project]/app/(auth)/login/page": [],
+    "[project]/app/(auth)/password-reset/page": [],
+    "[project]/app/(auth)/register/page": [],
+    "[project]/app/(auth)/verify-otp/page": [],
     "[project]/app/[[...slug]]/page": [],
     "[project]/app/_not-found/page": []
   },

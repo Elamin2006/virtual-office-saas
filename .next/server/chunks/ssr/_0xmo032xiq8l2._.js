@@ -1,0 +1,3 @@
+module.exports=[(()=>{"use strict";return[51585,a=>{let b=a.i(21479).default;a.s(["default",0,b])},65636,a=>{let b=(0,a.i(11857).registerClientReference)(function(){throw Error("Attempted to call the default export of [project]/src/features/auth/pages/login-page.tsx from the server, but it's on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.")},"[project]/src/features/auth/pages/login-page.tsx","default");a.s(["default",0,b])},21479,a=>{var b=a.i(65636);a.n(b)}]})(),74812,function(a){a.n(a.i(51585))}];
+
+//# sourceMappingURL=_0xmo032xiq8l2._.js.map

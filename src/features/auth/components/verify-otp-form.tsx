@@ -1,7 +1,9 @@
+"use client";
+
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
 
 import { PATHS } from "@/app/router/paths";
 import { Button } from "@/components/ui/button";
@@ -25,7 +27,7 @@ function createEmptyCode() {
 
 export function VerifyOtpForm() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const router = useRouter();
   const [resendSeconds, setResendSeconds] = useState(RESEND_COOLDOWN_SECONDS);
 
   const form = useForm<VerifyOtpFormValues>({
@@ -37,8 +39,10 @@ export function VerifyOtpForm() {
   });
 
   const code = useWatch({ control: form.control, name: "code" });
+
   const isCodeComplete =
     code.length === OTP_CODE_LENGTH && code.every((digit) => digit !== "");
+
   const isSubmitting = form.formState.isSubmitting;
 
   useEffect(() => {
@@ -67,7 +71,7 @@ export function VerifyOtpForm() {
       window.setTimeout(resolve, 1200);
     });
 
-    navigate(PATHS.passwordReset, { replace: true });
+    router.replace(PATHS.passwordReset);
   }
 
   function handleResend() {
