@@ -18,7 +18,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { PATHS } from "@/app/router/paths";
+import { PATHS } from "@/lib/paths";
 import { usePermissions } from "@/hooks/use-permissions";
 import {
   getRoleLabel,

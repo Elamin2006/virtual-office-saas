@@ -14,7 +14,7 @@ import Link from "next/link";
 import { useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 
-import { PATHS } from "@/app/router/paths";
+import { PATHS } from "@/lib/paths";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";

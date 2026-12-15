@@ -3,7 +3,7 @@
 import { Check } from "lucide-react";
 import Link from "next/link";
 
-import { PATHS } from "@/app/router/paths";
+import { PATHS } from "@/lib/paths";
 import { buttonVariants } from "@/components/ui/button";
 import { useTranslation } from "@/i18n/use-translation";
 import { cn } from "@/lib/utils";

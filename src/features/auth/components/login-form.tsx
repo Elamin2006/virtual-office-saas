@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 
-import { PATHS } from "@/app/router/paths";
+// import { PATHS } from "@/lib/paths";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { PasswordField } from "@/features/auth/components/password-field";
 import { PhoneNumberField } from "@/features/auth/components/phone-number-field";
@@ -56,7 +56,7 @@ export function LoginForm() {
       </div>
 
       <Link
-        href={PATHS.forgotPassword}
+        href="/forgot-password"
         className="body-sm-medium mt-[clamp(0.5rem,calc(5.33dvh-1.5rem),1.5rem)] self-end text-(--action-text-default) hover:text-(--action-text-hover)"
       >
         {t("forgotPassword")}
@@ -95,7 +95,7 @@ export function LoginForm() {
       </div>
 
       <Link
-        href={PATHS.register}
+        href="/register"
         className={cn(
           buttonVariants({ variant: "outline", size: "48" }),
           "mt-[clamp(0.5rem,calc(7.33dvh-2.25rem),1.875rem)] h-[clamp(2.5rem,5.33dvh,3rem)]! w-full! border border-gray-400 bg-transparent text-body-lg! font-normal! text-gray-500",

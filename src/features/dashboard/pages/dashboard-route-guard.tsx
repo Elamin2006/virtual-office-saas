@@ -3,8 +3,8 @@
 import { useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 
-import { PATHS } from "@/app/router/paths";
-import { useAppHydration } from "@/app/providers/use-app-hydration";
+import { PATHS } from "@/lib/paths";
+import { useAppHydration } from "@/providers/use-app-hydration";
 import { DashboardRouteSkeleton } from "@/features/dashboard/components/dashboard-route-skeleton";
 import { useAppSelector } from "@/stores/hooks";
 

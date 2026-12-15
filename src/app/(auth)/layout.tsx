@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { AuthRouteGuard } from "@/features/auth/components/auth-route-guard";
 import { AuthLayout } from "@/layouts/auth-layout";
 
 interface AuthenticationLayoutProps {
@@ -9,5 +10,9 @@ interface AuthenticationLayoutProps {
 export default function AuthenticationLayout({
   children,
 }: AuthenticationLayoutProps) {
-  return <AuthLayout>{children}</AuthLayout>;
+  return (
+    <AuthRouteGuard>
+      <AuthLayout>{children}</AuthLayout>
+    </AuthRouteGuard>
+  );
 }

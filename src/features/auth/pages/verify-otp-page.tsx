@@ -3,7 +3,7 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
-import { PATHS } from "@/app/router/paths";
+import { PATHS } from "@/lib/paths";
 import { VerifyOtpForm } from "@/features/auth/components/verify-otp-form";
 import { useTranslation } from "@/i18n/use-translation";
 
