@@ -22,3 +22,14 @@ dist-ssr
 *.sln
 *.sw?
 config.bat
+
+# Next.js
+.next/
+out/
+
+# Production
+build/
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts

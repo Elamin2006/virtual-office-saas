@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
-import { PATHS } from "@/app/router/paths";
+import { PATHS } from "@/lib/paths";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError } from "@/components/ui/field";
 import { OtpInput } from "@/features/auth/components/otp-input";

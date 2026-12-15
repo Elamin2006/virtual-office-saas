@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 
-import { PATHS } from "@/app/router/paths";
+import { PATHS } from "@/lib/paths";
 import { Button } from "@/components/ui/button";
 import { PhoneNumberField } from "@/features/auth/components/phone-number-field";
 import type { LoginFormValues } from "@/features/auth/schemas/login.schema";

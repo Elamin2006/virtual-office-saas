@@ -1,6 +1,8 @@
-import { Link } from "react-router-dom";
+"use client";
 
-import { PATHS } from "@/app/router/paths";
+import Link from "next/link";
+
+import { PATHS } from "@/lib/paths";
 import { useTranslation } from "@/i18n/use-translation";
 
 export function NotFoundPage() {
@@ -22,7 +24,7 @@ export function NotFoundPage() {
         </p>
 
         <Link
-          to={PATHS.root}
+          href={PATHS.root}
           className="button-base button-primary button-size-48"
         >
           {t("backToDashboard")}

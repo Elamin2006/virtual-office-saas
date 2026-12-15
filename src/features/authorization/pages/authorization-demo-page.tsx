@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Building2,
   GraduationCap,
@@ -6,9 +8,9 @@ import {
   Users,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from "next/navigation";
 
-import { PATHS } from "@/app/router/paths";
+import { PATHS } from "@/lib/paths";
 import { Button } from "@/components/ui/button";
 import {
   getMockPermissionsForRole,
@@ -61,10 +63,11 @@ const DEMO_ROLES: DemoRole[] = [
 
 export default function AuthorizationDemoPage() {
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   function startDemo(role: Role) {
     const isPlatformAdmin = role === ROLES.PLATFORM_SUPER_ADMIN;
+
     const isGuest = role === ROLES.GUEST;
 
     const user = {
@@ -92,7 +95,7 @@ export default function AuthorizationDemoPage() {
     dispatch(loginSuccess(user));
     dispatch(setAuthorizationSession(session));
 
-    navigate(PATHS.dashboard, { replace: true });
+    router.replace(PATHS.dashboard);
   }
 
   return (

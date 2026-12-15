@@ -1,7 +1,7 @@
 import { ShieldAlert } from "lucide-react";
 import Link from "next/link";
 
-import { PATHS } from "@/app/router/paths";
+import { PATHS } from "@/lib/paths";
 
 interface AccessDeniedProps {
   title?: string;

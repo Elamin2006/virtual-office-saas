@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 
 import { DashboardPermissionPage } from "@/features/dashboard/pages/dashboard-permission-page";
-import { DashboardOverview } from "@/layouts/dashboard-layout";
 import { PERMISSIONS } from "@/lib/authorization/permissions";
 
 interface DashboardPageProps {
@@ -52,10 +51,17 @@ const DASHBOARD_SECTIONS = {
 export default async function DashboardPage({ params }: DashboardPageProps) {
   const { section } = await params;
 
+  // Dashboard overview must also require explicit permission.
   if (!section || section.length === 0) {
-    return <DashboardOverview />;
+    return (
+      <DashboardPermissionPage
+        section="Overview"
+        permission={PERMISSIONS.DASHBOARD_VIEW}
+      />
+    );
   }
 
+  // Only one section segment is supported.
   if (section.length !== 1) {
     notFound();
   }
