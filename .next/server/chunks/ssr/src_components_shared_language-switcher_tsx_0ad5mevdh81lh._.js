@@ -1,3 +1,0 @@
-module.exports=[76448,a=>{"use strict";var b=a.i(87924),c=a.i(76700);a.s(["LanguageSwitcher",0,function(){let{language:a,changeLanguage:d,t:e}=(0,c.f)();return(0,b.jsx)("button",{type:"button",onClick:function(){d("en"===a?"ar":"en")},className:"rounded-lg border border-border px-3 py-2 text-sm font-medium transition-colors hover:bg-muted","aria-label":"Change interface language",children:e("languageToggle")})}])}];
-
-//# sourceMappingURL=src_components_shared_language-switcher_tsx_0ad5mevdh81lh._.js.map

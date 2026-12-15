@@ -1,3 +1,0 @@
-module.exports=[(()=>{"use strict";return[57910,a=>{let b=a.i(43554).default;a.s(["default",0,b])},8730,a=>{let b=(0,a.i(11857).registerClientReference)(function(){throw Error("Attempted to call the default export of [project]/src/features/auth/pages/verify-otp-page.tsx from the server, but it's on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.")},"[project]/src/features/auth/pages/verify-otp-page.tsx","default");a.s(["default",0,b])},43554,a=>{var b=a.i(8730);a.n(b)}]})(),69008,function(a){a.n(a.i(57910))}];
-
-//# sourceMappingURL=_0f1u9uk3_oihp._.js.map

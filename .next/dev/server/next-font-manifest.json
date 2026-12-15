@@ -1,9 +1,0 @@
-{
-  "app": {
-    "[project]/app/(auth)/login/page": [],
-    "[project]/app/(dashboard)/dashboard/[[...section]]/page": []
-  },
-  "appUsingSizeAdjust": false,
-  "pages": {},
-  "pagesUsingSizeAdjust": false
-}

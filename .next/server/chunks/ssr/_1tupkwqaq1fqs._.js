@@ -1,3 +1,0 @@
-module.exports=[(()=>{"use strict";return[24329,a=>{let b=a.i(10282).default;a.s(["default",0,b])},44947,a=>{let b=(0,a.i(11857).registerClientReference)(function(){throw Error("Attempted to call the default export of [project]/src/features/auth/pages/password-reset-page.tsx from the server, but it's on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.")},"[project]/src/features/auth/pages/password-reset-page.tsx","default");a.s(["default",0,b])},10282,a=>{var b=a.i(44947);a.n(b)}]})(),43932,function(a){a.n(a.i(24329))}];
-
-//# sourceMappingURL=_1tupkwqaq1fqs._.js.map
