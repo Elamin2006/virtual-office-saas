@@ -6,20 +6,14 @@ interface PreferencesState {
   language: Language;
 }
 
-function getInitialLanguage(): Language {
-  if (typeof window === "undefined") {
-    return "en";
-  }
+export const LANGUAGE_STORAGE_KEY = "cirvo.language";
 
-  try {
-    return localStorage.getItem("cirvo.language") === "ar" ? "ar" : "en";
-  } catch {
-    return "en";
-  }
+export function isLanguage(value: unknown): value is Language {
+  return value === "en" || value === "ar";
 }
 
 const initialState: PreferencesState = {
-  language: getInitialLanguage(),
+  language: "en",
 };
 
 const preferencesSlice = createSlice({
@@ -29,9 +23,13 @@ const preferencesSlice = createSlice({
     setLanguage(state, action: PayloadAction<Language>) {
       state.language = action.payload;
     },
+
+    restoreLanguage(state, action: PayloadAction<Language>) {
+      state.language = action.payload;
+    },
   },
 });
 
-export const { setLanguage } = preferencesSlice.actions;
+export const { setLanguage, restoreLanguage } = preferencesSlice.actions;
 
 export default preferencesSlice.reducer;

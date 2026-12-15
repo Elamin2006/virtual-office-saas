@@ -7,9 +7,11 @@ interface AuthorizationState {
   session: AuthorizationSession | null;
 }
 
-const AUTHORIZATION_STORAGE_KEY = "cirvo.mock-authorization";
+export const AUTHORIZATION_STORAGE_KEY = "cirvo.mock-authorization";
 
-function isAuthorizationSession(value: unknown): value is AuthorizationSession {
+export function isAuthorizationSession(
+  value: unknown,
+): value is AuthorizationSession {
   if (typeof value !== "object" || value === null) {
     return false;
   }
@@ -46,28 +48,8 @@ function isAuthorizationSession(value: unknown): value is AuthorizationSession {
   return validUser && validPermissions && validOrganization;
 }
 
-function getInitialSession(): AuthorizationSession | null {
-  if (typeof window === "undefined") {
-    return null;
-  }
-
-  try {
-    const storedSession = localStorage.getItem(AUTHORIZATION_STORAGE_KEY);
-
-    if (!storedSession) {
-      return null;
-    }
-
-    const parsedSession: unknown = JSON.parse(storedSession);
-
-    return isAuthorizationSession(parsedSession) ? parsedSession : null;
-  } catch {
-    return null;
-  }
-}
-
 const initialState: AuthorizationState = {
-  session: getInitialSession(),
+  session: null,
 };
 
 const authorizationSlice = createSlice({
@@ -81,13 +63,23 @@ const authorizationSlice = createSlice({
       state.session = action.payload;
     },
 
+    restoreAuthorizationSession(
+      state,
+      action: PayloadAction<AuthorizationSession | null>,
+    ) {
+      state.session = action.payload;
+    },
+
     clearAuthorizationSession(state) {
       state.session = null;
     },
   },
 });
 
-export const { setAuthorizationSession, clearAuthorizationSession } =
-  authorizationSlice.actions;
+export const {
+  setAuthorizationSession,
+  restoreAuthorizationSession,
+  clearAuthorizationSession,
+} = authorizationSlice.actions;
 
 export default authorizationSlice.reducer;

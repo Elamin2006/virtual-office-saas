@@ -4,7 +4,7 @@
   "/(auth)/password-reset/page": "/password-reset",
   "/(auth)/register/page": "/register",
   "/(auth)/verify-otp/page": "/verify-otp",
-  "/[[...slug]]/page": "/[[...slug]]",
+  "/(dashboard)/dashboard/[[...section]]/page": "/dashboard/[[...section]]",
   "/_global-error/page": "/_global-error",
   "/_not-found/page": "/_not-found"
 }

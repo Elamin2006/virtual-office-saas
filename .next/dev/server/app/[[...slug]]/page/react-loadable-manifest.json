@@ -1,10 +1,1 @@
-{
-  "[project]/src/App.tsx [app-client] (ecmascript, next/dynamic entry)": {
-    "id": "[project]/src/App.tsx [app-client] (ecmascript, next/dynamic entry)",
-    "files": [
-      "static/chunks/src_features_0er3ouhb11-2o._.js",
-      "static/chunks/src_0zbzobmugegzm._.js",
-      "static/chunks/node_modules_1o1e2xhd6b-1k._.js"
-    ]
-  }
-}
+{}

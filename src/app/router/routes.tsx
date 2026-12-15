@@ -84,7 +84,11 @@ const routes: RouteObject[] = [
         children: [
           {
             path: ROUTE_SEGMENTS.dashboard,
-            element: <DashboardLayout />,
+            element: (
+              <DashboardLayout>
+                <Outlet />
+              </DashboardLayout>
+            ),
             children: [
               {
                 index: true,

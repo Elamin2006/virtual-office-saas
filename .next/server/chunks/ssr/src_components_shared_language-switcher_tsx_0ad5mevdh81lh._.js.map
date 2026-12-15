@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 0, "column": 39}, "map": {"version":3,"sources":["../../../../src/components/shared/language-switcher.tsx"],"sourcesContent":["\"use client\";\r\n\r\nimport { useTranslation } from \"@/i18n/use-translation\";\r\n\r\nexport function LanguageSwitcher() {\r\n  const { language, changeLanguage, t } = useTranslation();\r\n\r\n  function toggleLanguage() {\r\n    changeLanguage(language === \"en\" ? \"ar\" : \"en\");\r\n  }\r\n\r\n  return (\r\n    <button\r\n      type=\"button\"\r\n      onClick={toggleLanguage}\r\n      className=\"rounded-lg border border-border px-3 py-2 text-sm font-medium transition-colors hover:bg-muted\"\r\n      aria-label=\"Change interface language\"\r\n    >\r\n      {t(\"languageToggle\")}\r\n    </button>\r\n  );\r\n}\r\n"],"names":["LanguageSwitcher","language","changeLanguage","t","toggleLanguage","type","onClick","className"],"mappings":"iBAEA,EAAA,EAAA,CAAA,CAAA,iCAEO,SAASA,EACd,GAAM,UAAEC,CAAQ,gBAAEC,CAAc,GAAEC,CAAC,CAAE,CAAG,CAAA,EAAA,EAAA,CAAc,IAMtD,MACE,CAAA,EAAA,EAAA,GAAA,EAAC,SAAA,CACCE,KAAK,SACLC,QAPJ,CAOaF,QAPJA,EACPF,EAA4B,OAAbD,EAAoB,KAAO,KAC5C,EAMIM,UAAU,iGACV,aAAW,qCAEVJ,EAAE,mBAGT"}},
+    {"offset": {"line": 0, "column": 417}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}}]
+}

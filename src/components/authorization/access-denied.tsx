@@ -1,5 +1,5 @@
 import { ShieldAlert } from "lucide-react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 
 import { PATHS } from "@/app/router/paths";
 
@@ -26,7 +26,7 @@ export function AccessDenied({
         </p>
 
         <Link
-          to={PATHS.dashboard}
+          href={PATHS.dashboard}
           className="button-base button-primary button-size-48 mt-6"
         >
           Return to dashboard

@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Activity,
   BarChart3,
@@ -12,7 +14,9 @@ import {
   Video,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import type { ReactNode } from "react";
 
 import { PATHS } from "@/app/router/paths";
 import { usePermissions } from "@/hooks/use-permissions";
@@ -25,6 +29,10 @@ import {
 import { useAppDispatch } from "@/stores/hooks";
 import { logout } from "@/stores/slices/auth-slice";
 import { clearAuthorizationSession } from "@/stores/slices/authorization-slice";
+
+interface DashboardLayoutProps {
+  children: ReactNode;
+}
 
 interface NavigationItem {
   label: string;
@@ -98,9 +106,10 @@ const NAVIGATION_ITEMS: NavigationItem[] = [
   },
 ];
 
-export function DashboardLayout() {
+export function DashboardLayout({ children }: DashboardLayoutProps) {
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
+  const router = useRouter();
+  const pathname = usePathname();
   const { session, hasPermission } = usePermissions();
 
   const visibleItems = NAVIGATION_ITEMS.filter((item) =>
@@ -110,19 +119,27 @@ export function DashboardLayout() {
   function handleLogout() {
     dispatch(logout());
     dispatch(clearAuthorizationSession());
-    navigate(PATHS.authorizationDemo, { replace: true });
+    router.replace(PATHS.authorizationDemo);
+  }
+
+  function isActive(item: NavigationItem) {
+    if (item.end) {
+      return pathname === item.to;
+    }
+
+    return pathname === item.to || pathname.startsWith(`${item.to}/`);
   }
 
   return (
     <div className="min-h-dvh bg-muted/30 text-foreground lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
       <aside className="border-b border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-r lg:border-b-0">
         <div className="flex items-center justify-between border-b border-border px-5 py-5">
-          <NavLink
-            to={PATHS.dashboard}
+          <Link
+            href={PATHS.dashboard}
             className="text-xl font-bold tracking-tight"
           >
             Cirvo
-          </NavLink>
+          </Link>
 
           <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
             Demo
@@ -151,24 +168,23 @@ export function DashboardLayout() {
         >
           {visibleItems.map((item) => {
             const Icon = item.icon;
+            const active = isActive(item);
 
             return (
-              <NavLink
+              <Link
                 key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) =>
-                  [
-                    "flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                    isActive
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                  ].join(" ")
-                }
+                href={item.to}
+                aria-current={active ? "page" : undefined}
+                className={[
+                  "flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                  active
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                ].join(" ")}
               >
                 <Icon aria-hidden="true" className="size-4 shrink-0" />
                 <span>{item.label}</span>
-              </NavLink>
+              </Link>
             );
           })}
         </nav>
@@ -207,9 +223,7 @@ export function DashboardLayout() {
           </button>
         </header>
 
-        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
-          <Outlet />
-        </main>
+        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
     </div>
   );
@@ -219,7 +233,6 @@ export function DashboardOverview() {
   const { session, permissions } = usePermissions();
 
   const isOrganizationAdmin = session?.role === ROLES.ORGANIZATION_ADMIN;
-
   const isPlatformAdmin = session?.role === ROLES.PLATFORM_SUPER_ADMIN;
 
   const cards = [

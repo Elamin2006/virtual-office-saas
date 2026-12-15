@@ -23,12 +23,12 @@
   },
   "dynamicRoutes": [
     {
-      "page": "/[[...slug]]",
-      "regex": "^(?:/(.+?))?(?:/)?$",
+      "page": "/dashboard/[[...section]]",
+      "regex": "^/dashboard(?:/(.+?))?(?:/)?$",
       "routeKeys": {
-        "nxtPslug": "nxtPslug"
+        "nxtPsection": "nxtPsection"
       },
-      "namedRegex": "^(?:/(?<nxtPslug>.+?))?(?:/)?$"
+      "namedRegex": "^/dashboard(?:/(?<nxtPsection>.+?))?(?:/)?$"
     }
   ],
   "staticRoutes": [

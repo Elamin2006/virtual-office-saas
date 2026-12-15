@@ -7,9 +7,9 @@
     "static/chunks/0cz1d0mv5g_q7.js"
   ],
   "lowPriorityFiles": [
-    "static/CPo29PkZ0g3tKCgEzLkJN/_buildManifest.js",
-    "static/CPo29PkZ0g3tKCgEzLkJN/_ssgManifest.js",
-    "static/CPo29PkZ0g3tKCgEzLkJN/_clientMiddlewareManifest.js"
+    "static/2qCUfL_5txRHgZSSzxnaM/_buildManifest.js",
+    "static/2qCUfL_5txRHgZSSzxnaM/_ssgManifest.js",
+    "static/2qCUfL_5txRHgZSSzxnaM/_clientMiddlewareManifest.js"
   ],
   "rootMainFiles": [
     "static/chunks/0d5-zwjgwmyyy.js",
@@ -97,7 +97,7 @@
         94553
       ]
     },
-    "/[[...slug]]/page": {
+    "/(dashboard)/dashboard/[[...section]]/page": {
       "otherChunks": [
         "static/chunks/0d5-zwjgwmyyy.js",
         "static/chunks/103y82gsv5_4_.js",
