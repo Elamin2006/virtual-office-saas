@@ -1,4 +1,3 @@
-
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -129,6 +128,22 @@
 
   --shadow-glow-sm: 0px 0px 8px 2px #00000014;
   --shadow-glow-md: 0px 0px 16px 4px #0000001f;
+/* Form colors */
+
+--color-form-label: var(--form-label);
+--color-form-placeholder: var(--form-placeholder);
+--color-form-error: var(--form-error);
+--color-form-focus: var(--form-focus);
+
+--color-form-input-bg: var(--form-input-bg);
+--color-form-input-border: var(--form-input-border);
+--color-form-input-text: var(--form-input-text);
+
+--color-form-checkbox-accent: var(--form-checkbox-accent);
+
+--color-form-success: var(--form-success);
+--color-form-success-bg: var(--form-success-bg);
+--color-form-success-border: var(--form-success-border);
 }
 
 /* =========================================
@@ -243,6 +258,27 @@
   --action-text-hover: #291ab1;
   --action-text-pressed: #20148b;
   --action-text-disabled: #9fa3ad;
+
+ /* =========================================
+   FORM DESIGN TOKENS
+========================================= */
+
+--form-label: var(--foreground);
+--form-placeholder: var(--muted-foreground);
+--form-error: oklch(0.637 0.237 25.331);
+
+--form-focus: #4f3fe3;
+--form-focus-shadow: #f1eeff;
+
+--form-input-bg: #fff;
+--form-input-border: var(--input);
+--form-input-text: var(--foreground);
+
+--form-checkbox-accent: var(--action-primary-default);
+
+--form-success: oklch(0.723 0.191 142.5);
+--form-success-bg: oklch(0.723 0.191 142.5 / 10%);
+--form-success-border: oklch(0.723 0.191 142.5 / 30%);
 }
 
 /* =========================================
@@ -711,11 +747,131 @@
     transition: none;
   }
 }
+/* =========================================
+   FORM UTILITIES
+========================================= */
 
+@layer components {
+  /* Field wrapper */
+
+  .form-field {
+    @apply flex flex-col gap-2;
+  }
+
+  /* Labels */
+
+  .form-label {
+    @apply text-sm font-medium;
+    color: var(--form-label);
+  }
+
+  /* Error message */
+
+  .form-error {
+    @apply text-xs;
+    color: var(--form-error);
+  }
+
+  /* =========================================
+     FORM CONTROLS
+  ========================================= */
+
+  .form-control {
+    @apply h-12 w-full rounded-xl border px-4 text-sm outline-none transition-colors;
+
+    box-sizing: border-box;
+    background-color: var(--form-input-bg);
+    border: 1px solid var(--form-input-border);
+    color: var(--form-input-text);
+  }
+
+  .form-control::placeholder {
+    color: var(--form-placeholder);
+  }
+
+  /* Focus state */
+
+  .form-control:focus-visible {
+    border: 2px solid var(--form-focus);
+    box-shadow: 0px 0px 0px 4px var(--form-focus-shadow);
+  }
+
+  /* Error state */
+
+  .form-control[aria-invalid="true"] {
+    border-color: var(--form-error);
+  }
+
+  .form-control[aria-invalid="true"]:focus-visible {
+    border: 2px solid var(--form-error);
+    box-shadow: 0px 0px 0px 4px
+      color-mix(in oklch, var(--form-error) 20%, transparent);
+  }
+
+  /* Disabled state */
+
+  .form-control:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  /* =========================================
+     PASSWORD INPUT
+  ========================================= */
+
+  .form-password-toggle {
+    @apply absolute right-3 top-1/2 -translate-y-1/2 transition-colors;
+    color: var(--form-placeholder);
+  }
+
+  .form-password-toggle:hover {
+    color: var(--form-input-text);
+  }
+
+  /* =========================================
+     CHECKBOX
+  ========================================= */
+
+  .form-checkbox {
+    @apply mt-0.5 size-5 shrink-0 cursor-pointer;
+    accent-color: var(--form-checkbox-accent);
+  }
+
+  /* =========================================
+     FORM LINKS
+  ========================================= */
+
+  .form-link {
+    @apply underline underline-offset-2 transition-colors;
+    color: var(--form-input-text);
+  }
+
+  .form-link:hover {
+    color: var(--form-focus);
+  }
+
+  /* =========================================
+     SUCCESS FEEDBACK
+  ========================================= */
+
+  .form-success {
+    @apply rounded-lg border p-3 text-sm;
+
+    color: var(--form-success);
+    background-color: var(--form-success-bg);
+    border-color: var(--form-success-border);
+  }
+}
 /* =========================================
    GLOBAL BASE
 ========================================= */
-
+@media (prefers-reduced-motion: reduce) {
+  .button-base,
+  .form-control,
+  .form-password-toggle,
+  .form-link {
+    transition: none;
+  }
+}
 @layer base {
   * {
     @apply border-border outline-ring/50;

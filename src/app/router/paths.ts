@@ -1,20 +1,18 @@
 export const ROUTE_SEGMENTS = {
+  register: "register",
   login: "login",
   forgotPassword: "forgot-password",
+  verifyOtp: "verify-otp",
+  passwordReset: "password-reset",
   dashboard: "dashboard",
-  meetings: "meetings",
-  employees: "employees",
-  workspace: "workspace",
-  settings: "settings",
 } as const;
 
 export const PATHS = {
   root: "/",
+  register: `/${ROUTE_SEGMENTS.register}`,
   login: `/${ROUTE_SEGMENTS.login}`,
   forgotPassword: `/${ROUTE_SEGMENTS.forgotPassword}`,
+  verifyOtp: `/${ROUTE_SEGMENTS.verifyOtp}`,
+  passwordReset: `/${ROUTE_SEGMENTS.passwordReset}`,
   dashboard: `/${ROUTE_SEGMENTS.dashboard}`,
-  meetings: `/${ROUTE_SEGMENTS.meetings}`,
-  employees: `/${ROUTE_SEGMENTS.employees}`,
-  workspace: `/${ROUTE_SEGMENTS.workspace}`,
-  settings: `/${ROUTE_SEGMENTS.settings}`,
 } as const;
