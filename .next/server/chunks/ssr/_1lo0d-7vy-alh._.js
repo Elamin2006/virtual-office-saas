@@ -1,0 +1,3 @@
+module.exports=[(()=>{"use strict";return[19184,a=>{var b=a.i(7997),c=a.i(37786);a.s(["default",0,function(){return(0,b.jsx)(c.NextApp,{})}])},91044,a=>{let b=(0,a.i(11857).registerClientReference)(function(){throw Error("Attempted to call NextApp() from the server but NextApp is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.")},"[project]/src/app/next-app.tsx","NextApp");a.s(["NextApp",0,b])},37786,a=>{var b=a.i(91044);a.n(b)}]})(),47725,function(a){a.n(a.i(19184))}];
+
+//# sourceMappingURL=_1lo0d-7vy-alh._.js.map
