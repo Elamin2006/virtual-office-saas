@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { DashboardPermissionPage } from "@/features/dashboard/pages/dashboard-permission-page";
+
 import { PERMISSIONS } from "@/lib/authorization/permissions";
 
 interface DashboardPageProps {
@@ -10,38 +11,96 @@ interface DashboardPageProps {
 }
 
 const DASHBOARD_SECTIONS = {
+  "virtual-office": {
+    title: "Virtual office",
+    permission: PERMISSIONS.SESSIONS_JOIN,
+  },
+
+  messages: {
+    title: "Message",
+    permission: PERMISSIONS.SESSIONS_COMMUNICATE,
+  },
+
   platform: {
     title: "Platform management",
     permission: PERMISSIONS.PLATFORM_MANAGE,
   },
+
   members: {
     title: "Members",
     permission: PERMISSIONS.MEMBERS_VIEW,
   },
+
+  students: {
+    title: "Student",
+    permission: PERMISSIONS.MEMBERS_VIEW,
+  },
+
   schedules: {
     title: "Schedules",
     permission: PERMISSIONS.SCHEDULES_VIEW_OWN,
   },
+
   workspaces: {
     title: "Workspaces",
     permission: PERMISSIONS.WORKSPACES_VIEW,
   },
+
   "guest-space": {
     title: "Guest space",
     permission: PERMISSIONS.GUEST_SPACE_JOIN,
   },
+
   attendance: {
     title: "Attendance",
     permission: PERMISSIONS.ATTENDANCE_VIEW_OWN,
   },
+
+  "student-attendance": {
+    title: "Student attendance",
+    permission: PERMISSIONS.ATTENDANCE_VIEW_OWN,
+  },
+
   reports: {
     title: "Reports",
     permission: PERMISSIONS.REPORTS_VIEW,
   },
+
   sessions: {
     title: "Sessions",
     permission: PERMISSIONS.SESSIONS_JOIN,
   },
+
+  rooms: {
+    title: "Rooms",
+    permission: PERMISSIONS.ROOMS_JOIN,
+  },
+
+  recordings: {
+    title: "Recording",
+    permission: PERMISSIONS.SESSIONS_JOIN,
+  },
+
+  "access-links": {
+    title: "Access Link",
+    permission: PERMISSIONS.LINKS_MANAGE,
+  },
+
+  "audit-log": {
+    title: "Audit log",
+    permission: PERMISSIONS.ATTENDANCE_VIEW_ORGANIZATION,
+  },
+
+  "plan-billing": {
+    title: "Plan & Billing",
+    permission: PERMISSIONS.POLICIES_MANAGE,
+  },
+
+  preferences: {
+    title: "Preferences",
+    permission: PERMISSIONS.DASHBOARD_VIEW,
+  },
+
   settings: {
     title: "Settings",
     permission: PERMISSIONS.POLICIES_MANAGE,
@@ -51,7 +110,7 @@ const DASHBOARD_SECTIONS = {
 export default async function DashboardPage({ params }: DashboardPageProps) {
   const { section } = await params;
 
-  // Dashboard overview must also require explicit permission.
+  // Dashboard overview requires explicit permission.
   if (!section || section.length === 0) {
     return (
       <DashboardPermissionPage

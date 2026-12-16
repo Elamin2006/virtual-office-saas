@@ -1,36 +1,49 @@
+import { DashboardSidebarSkeleton } from "@/features/dashboard/components/dashboard-sidebar-skeleton";
+
+import { DashboardTopbarSkeleton } from "@/features/dashboard/components/dashboard-topbar-skeleton";
+
 export function DashboardRouteSkeleton() {
   return (
     <div
       aria-label="Loading dashboard"
       aria-busy="true"
-      className="min-h-[60vh] animate-pulse space-y-8"
+      className="min-h-dvh bg-muted/30 text-foreground lg:grid lg:grid-cols-[264px_minmax(0,1fr)]"
     >
-      <div className="space-y-3">
-        <div className="h-4 w-36 rounded bg-muted" />
-        <div className="h-8 w-64 max-w-full rounded bg-muted" />
-        <div className="h-4 w-96 max-w-full rounded bg-muted" />
-      </div>
+      <DashboardSidebarSkeleton />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {Array.from({ length: 3 }, (_, index) => (
-          <div
-            key={index}
-            className="space-y-4 rounded-2xl border border-border bg-card p-5"
-          >
-            <div className="h-4 w-24 rounded bg-muted" />
-            <div className="h-7 w-32 rounded bg-muted" />
-            <div className="h-3 w-40 max-w-full rounded bg-muted" />
+      <div className="flex min-w-0 flex-col">
+        <DashboardTopbarSkeleton />
+
+        <div className="min-h-[60vh] animate-pulse space-y-8 p-4 sm:p-6 lg:p-8">
+          <div className="space-y-3">
+            <div className="h-4 w-36 rounded bg-muted" />
+            <div className="h-8 w-64 max-w-full rounded bg-muted" />
+            <div className="h-4 w-96 max-w-full rounded bg-muted" />
           </div>
-        ))}
-      </div>
 
-      <div className="space-y-4 rounded-2xl border border-border bg-card p-5">
-        <div className="h-5 w-48 rounded bg-muted" />
-        <div className="h-4 w-72 max-w-full rounded bg-muted" />
-        <div className="flex flex-wrap gap-2">
-          {Array.from({ length: 6 }, (_, index) => (
-            <div key={index} className="h-8 w-28 rounded-lg bg-muted" />
-          ))}
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {Array.from({ length: 3 }, (_, index) => (
+              <div
+                key={index}
+                className="space-y-4 rounded-2xl border border-border bg-card p-5"
+              >
+                <div className="h-4 w-24 rounded bg-muted" />
+                <div className="h-7 w-32 rounded bg-muted" />
+                <div className="h-3 w-40 max-w-full rounded bg-muted" />
+              </div>
+            ))}
+          </div>
+
+          <div className="space-y-4 rounded-2xl border border-border bg-card p-5">
+            <div className="h-5 w-48 rounded bg-muted" />
+            <div className="h-4 w-72 max-w-full rounded bg-muted" />
+
+            <div className="flex flex-wrap gap-2">
+              {Array.from({ length: 6 }, (_, index) => (
+                <div key={index} className="h-8 w-28 rounded-lg bg-muted" />
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </div>
