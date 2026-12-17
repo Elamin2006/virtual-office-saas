@@ -4,6 +4,7 @@ import { AttendancePage } from "@/features/attendance/pages/attendance-page";
 import { StudentAttendancePage } from "@/features/attendance/pages/student-attendance-page";
 import { DashboardPermissionPage } from "@/features/dashboard/pages/dashboard-permission-page";
 import { MessagesPage } from "@/features/messages/pages/messages-page";
+import { SchedulesPage } from "@/features/schedules/pages/schedules-page";
 import { VirtualOfficePage } from "@/features/virtual-office/pages/virtual-office-page";
 import { PERMISSIONS } from "@/lib/authorization/permissions";
 
@@ -142,6 +143,8 @@ export default async function DashboardPage({ params }: DashboardPageProps) {
       <VirtualOfficePage />
     ) : sectionKey === "messages" ? (
       <MessagesPage />
+    ) : sectionKey === "schedules" ? (
+      <SchedulesPage />
     ) : sectionKey === "attendance" ? (
       <AttendancePage />
     ) : sectionKey === "student-attendance" ? (
