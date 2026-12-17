@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { DashboardPermissionPage } from "@/features/dashboard/pages/dashboard-permission-page";
-
+import { VirtualOfficePage } from "@/features/virtual-office/pages/virtual-office-page";
 import { PERMISSIONS } from "@/lib/authorization/permissions";
 
 interface DashboardPageProps {
@@ -125,17 +125,24 @@ export default async function DashboardPage({ params }: DashboardPageProps) {
     notFound();
   }
 
+  const sectionKey = section[0];
+
   const currentSection =
-    DASHBOARD_SECTIONS[section[0] as keyof typeof DASHBOARD_SECTIONS];
+    DASHBOARD_SECTIONS[sectionKey as keyof typeof DASHBOARD_SECTIONS];
 
   if (!currentSection) {
     notFound();
   }
 
+  const content =
+    sectionKey === "virtual-office" ? <VirtualOfficePage /> : undefined;
+
   return (
     <DashboardPermissionPage
       section={currentSection.title}
       permission={currentSection.permission}
-    />
+    >
+      {content}
+    </DashboardPermissionPage>
   );
 }
