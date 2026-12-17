@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Provider } from "react-redux";
 
+import { ThemeProvider } from "@/providers/theme-provider";
 import { useAppSelector } from "@/stores/hooks";
 import { makeStore, type AppStore } from "@/stores/store";
 
@@ -50,6 +51,7 @@ function readStoredValue<T>(
 function readStoredLanguage(): "en" | "ar" {
   try {
     const language = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+
     return isLanguage(language) ? language : "en";
   } catch {
     return "en";
@@ -91,9 +93,11 @@ function StatePersistence() {
   const isHydrated = useAppSelector((state) => state.hydration.isHydrated);
 
   const authUser = useAppSelector((state) => state.auth.user);
+
   const authorizationSession = useAppSelector(
     (state) => state.authorization.session,
   );
+
   const language = useAppSelector((state) => state.preferences.language);
 
   useEffect(() => {
@@ -128,11 +132,13 @@ export function AppProviders({ children }: AppProvidersProps) {
   const [store] = useState(makeStore);
 
   return (
-    <Provider store={store}>
-      <StoreHydration store={store} />
-      <LanguageSync />
-      <StatePersistence />
-      {children}
-    </Provider>
+    <ThemeProvider>
+      <Provider store={store}>
+        <StoreHydration store={store} />
+        <LanguageSync />
+        <StatePersistence />
+        {children}
+      </Provider>
+    </ThemeProvider>
   );
 }
