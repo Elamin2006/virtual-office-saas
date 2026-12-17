@@ -2,6 +2,8 @@
 
 import { usePathname } from "next/navigation";
 
+import { AttendanceSkeleton } from "@/features/attendance/components/attendance-skeleton";
+import { StudentAttendanceSkeleton } from "@/features/attendance/components/student-attendance-skeleton";
 import { DashboardSidebarSkeleton } from "@/features/dashboard/components/dashboard-sidebar-skeleton";
 import { DashboardTopbarSkeleton } from "@/features/dashboard/components/dashboard-topbar-skeleton";
 import { VirtualOfficeSkeleton } from "@/features/virtual-office/components/virtual-office-skeleton";
@@ -10,6 +12,10 @@ export function DashboardRouteSkeleton() {
   const pathname = usePathname();
 
   const isVirtualOfficeRoute = pathname.startsWith("/dashboard/virtual-office");
+  const isStudentAttendanceRoute = pathname.startsWith(
+    "/dashboard/student-attendance",
+  );
+  const isAttendanceRoute = pathname.startsWith("/dashboard/attendance");
 
   return (
     <div
@@ -25,6 +31,14 @@ export function DashboardRouteSkeleton() {
         {isVirtualOfficeRoute ? (
           <div className="min-h-[60vh] p-4 sm:p-6 lg:p-8">
             <VirtualOfficeSkeleton />
+          </div>
+        ) : isStudentAttendanceRoute ? (
+          <div className="min-h-[60vh] p-4 sm:p-6 lg:p-8">
+            <StudentAttendanceSkeleton />
+          </div>
+        ) : isAttendanceRoute ? (
+          <div className="min-h-[60vh] p-4 sm:p-6 lg:p-8">
+            <AttendanceSkeleton />
           </div>
         ) : (
           <div className="min-h-[60vh] animate-pulse space-y-8 p-4 sm:p-6 lg:p-8">
