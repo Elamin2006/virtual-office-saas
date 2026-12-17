@@ -21,7 +21,7 @@ export const DASHBOARD_SIDEBAR_WORKSPACE = {
  * This does not represent an actual Google Drive connection.
  */
 export const DASHBOARD_SIDEBAR_DRIVE_CONNECTION = {
-  label: "Google Drive connected · demo",
+  label: "Google Drive · demo",
 } as const;
 
 const SIDEBAR_VARIANT_BY_ROLE: Record<Role, DashboardSidebarVariant> = {
@@ -93,5 +93,5 @@ export function getDashboardSidebarBadgeCount(
 export function getDashboardSidebarDriveDescription(
   workspaceName: string,
 ): string {
-  return `Demonstration status only. Google Drive is not connected to ${workspaceName}.`;
+  return `Demo status only. Google Drive is not connected to ${workspaceName}.`;
 }

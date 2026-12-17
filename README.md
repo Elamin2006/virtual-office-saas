@@ -134,6 +134,7 @@ npx tsc --noEmit
 | Route | Description |
 |---|---|
 | `/dashboard` | Dashboard overview |
+| `/dashboard/virtual-office` | Virtual office preview (static prototype demo) |
 | `/dashboard/platform` | Platform management |
 | `/dashboard/members` | Members |
 | `/dashboard/schedules` | Schedules |

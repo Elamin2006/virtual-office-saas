@@ -48,6 +48,9 @@ const MOBILE_DRAWER_ID = "dashboard-mobile-sidebar";
 const BRAND_SURFACE_CLASSES =
   "bg-[var(--action-primary-default)]/20 text-[var(--action-primary-default)] dark:bg-violet-500/20 dark:text-violet-200";
 
+const ACTIVE_ITEM_CLASSES =
+  "bg-[var(--form-focus-shadow)] text-[var(--action-primary-default)] dark:bg-violet-500/20 dark:text-violet-200";
+
 const INACTIVE_ITEM_CLASSES =
   "text-[var(--text-disabled,#838996)] hover:bg-muted hover:text-foreground dark:text-muted-foreground";
 
@@ -92,28 +95,30 @@ export function DashboardSidebar({ className }: DashboardSidebarProps) {
 
   function renderPanel(onClose?: () => void) {
     return (
-      <div className="flex h-full min-h-0 flex-1 flex-col">
+      <div
+        className={cn(
+          "flex flex-1 flex-col",
+          onClose && "overflow-y-auto",
+        )}
+      >
         <SidebarBrand onClose={onClose} />
 
         <WorkspaceSwitcher roleLabel={roleLabel} />
 
-        <nav
-          aria-label="Main navigation"
-          className="min-h-0 flex-1 overflow-y-auto px-4 pb-2"
-        >
+        <nav aria-label="Main navigation" className="flex-1 px-4 pb-2">
           {visibleSections.map((section, index) => (
             <SidebarNavSectionBlock
               key={section.id}
               section={section}
               isActive={isActive}
               getBadgeCount={getBadgeCount}
-              className={index === 0 ? undefined : "mt-4"}
+              className={index === 0 ? undefined : "mt-3"}
               onNavigate={onClose}
             />
           ))}
         </nav>
 
-        <div className="mt-auto space-y-5 pt-4 pb-6">
+        <div className="mt-auto space-y-5 pt-4 pb-7">
           <DriveConnectionCard
             workspaceName={DASHBOARD_SIDEBAR_WORKSPACE.name}
           />
@@ -195,7 +200,7 @@ export function DashboardSidebar({ className }: DashboardSidebarProps) {
 
       <aside
         className={cn(
-          "hidden border-e border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col",
+          "hidden border-e border-border bg-card lg:flex lg:min-h-dvh lg:flex-col lg:self-start lg:[@media(min-height:1200px)]:sticky lg:[@media(min-height:1200px)]:top-0 lg:[@media(min-height:1200px)]:h-dvh",
           className,
         )}
       >
@@ -308,7 +313,7 @@ function SidebarNavSectionBlock({
   return (
     <div className={className}>
       {section.label && (
-        <p className="body-xs-medium px-3.5 pb-2 font-semibold text-foreground">
+        <p className="body-xs-medium px-3.5 pb-3 font-semibold text-foreground">
           {section.label}
         </p>
       )}
@@ -328,10 +333,10 @@ function SidebarNavSectionBlock({
                 onClick={onNavigate}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "group relative flex min-h-[42px] items-center gap-3 rounded-lg px-3 py-2 transition-colors",
-                  "body-md-medium",
+                  "group relative flex min-h-[42px] items-center gap-3 rounded-lg px-3 transition-colors",
+                  "body-md-medium leading-[22px]!",
                   FOCUS_RING_CLASSES,
-                  active ? BRAND_SURFACE_CLASSES : INACTIVE_ITEM_CLASSES,
+                  active ? ACTIVE_ITEM_CLASSES : INACTIVE_ITEM_CLASSES,
                 )}
               >
                 {active && (
