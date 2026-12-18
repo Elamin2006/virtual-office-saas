@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { AttendancePage } from "@/features/attendance/pages/attendance-page";
 import { StudentAttendancePage } from "@/features/attendance/pages/student-attendance-page";
 import { DashboardPermissionPage } from "@/features/dashboard/pages/dashboard-permission-page";
+import { MembersPage } from "@/features/members/pages/members-page";
 import { MessagesPage } from "@/features/messages/pages/messages-page";
 import { PreferencesPage } from "@/features/preferences/pages/preferences-page";
 import { RecordingsPage } from "@/features/recordings/pages/recordings-page";
@@ -144,6 +145,8 @@ export default async function DashboardPage({ params }: DashboardPageProps) {
   const content =
     sectionKey === "virtual-office" ? (
       <VirtualOfficePage />
+    ) : sectionKey === "members" ? (
+      <MembersPage />
     ) : sectionKey === "messages" ? (
       <MessagesPage />
     ) : sectionKey === "schedules" ? (
