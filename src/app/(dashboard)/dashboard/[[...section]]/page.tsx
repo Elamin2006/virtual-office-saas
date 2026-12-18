@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 
 import { AttendancePage } from "@/features/attendance/pages/attendance-page";
 import { StudentAttendancePage } from "@/features/attendance/pages/student-attendance-page";
+import { OverviewPage } from "@/features/overview/pages/overview-page";
 import { DashboardPermissionPage } from "@/features/dashboard/pages/dashboard-permission-page";
 import { MembersPage } from "@/features/members/pages/members-page";
 import { MessagesPage } from "@/features/messages/pages/messages-page";
@@ -119,17 +120,17 @@ const DASHBOARD_SECTIONS = {
 export default async function DashboardPage({ params }: DashboardPageProps) {
   const { section } = await params;
 
-  // Dashboard overview requires explicit permission.
   if (!section || section.length === 0) {
     return (
       <DashboardPermissionPage
         section="Overview"
         permission={PERMISSIONS.DASHBOARD_VIEW}
-      />
+      >
+        <OverviewPage />
+      </DashboardPermissionPage>
     );
   }
 
-  // Only one section segment is supported.
   if (section.length !== 1) {
     notFound();
   }
