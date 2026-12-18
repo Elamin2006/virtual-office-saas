@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 
 import { AttendanceSkeleton } from "@/features/attendance/components/attendance-skeleton";
 import { StudentAttendanceSkeleton } from "@/features/attendance/components/student-attendance-skeleton";
+import { OverviewSkeleton } from "@/features/overview/components/overview-skeleton";
 import { DashboardSidebarSkeleton } from "@/features/dashboard/components/dashboard-sidebar-skeleton";
 import { DashboardTopbarSkeleton } from "@/features/dashboard/components/dashboard-topbar-skeleton";
 import { MembersSkeleton } from "@/features/members/components/members-skeleton";
@@ -18,6 +19,7 @@ import { VirtualOfficeSkeleton } from "@/features/virtual-office/components/virt
 export function DashboardRouteSkeleton() {
   const pathname = usePathname();
 
+  const isOverviewRoute = pathname === "/dashboard";
   const isVirtualOfficeRoute = pathname.startsWith("/dashboard/virtual-office");
   const isMessagesRoute = pathname.startsWith("/dashboard/messages");
   const isMembersRoute = pathname.startsWith("/dashboard/members");
@@ -42,7 +44,11 @@ export function DashboardRouteSkeleton() {
       <div className="flex min-w-0 flex-col">
         <DashboardTopbarSkeleton />
 
-        {isVirtualOfficeRoute ? (
+        {isOverviewRoute ? (
+          <div className="min-h-[60vh] space-y-6 p-4 sm:p-6 lg:p-8">
+            <OverviewSkeleton />
+          </div>
+        ) : isVirtualOfficeRoute ? (
           <div className="min-h-[60vh] p-4 sm:p-6 lg:p-8">
             <VirtualOfficeSkeleton />
           </div>
