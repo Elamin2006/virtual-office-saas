@@ -7,6 +7,7 @@ import { MembersPage } from "@/features/members/pages/members-page";
 import { MessagesPage } from "@/features/messages/pages/messages-page";
 import { PreferencesPage } from "@/features/preferences/pages/preferences-page";
 import { RecordingsPage } from "@/features/recordings/pages/recordings-page";
+import { ReportsPage } from "@/features/reports/pages/reports-page";
 import { RoomsPage } from "@/features/rooms/pages/rooms-page";
 import { SchedulesPage } from "@/features/schedules/pages/schedules-page";
 import { VirtualOfficePage } from "@/features/virtual-office/pages/virtual-office-page";
@@ -161,6 +162,8 @@ export default async function DashboardPage({ params }: DashboardPageProps) {
       <RoomsPage />
     ) : sectionKey === "recordings" ? (
       <RecordingsPage />
+    ) : sectionKey === "reports" ? (
+      <ReportsPage />
     ) : undefined;
 
   return (
