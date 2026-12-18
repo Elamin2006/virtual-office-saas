@@ -6,6 +6,7 @@ import { AttendanceSkeleton } from "@/features/attendance/components/attendance-
 import { StudentAttendanceSkeleton } from "@/features/attendance/components/student-attendance-skeleton";
 import { DashboardSidebarSkeleton } from "@/features/dashboard/components/dashboard-sidebar-skeleton";
 import { DashboardTopbarSkeleton } from "@/features/dashboard/components/dashboard-topbar-skeleton";
+import { MembersSkeleton } from "@/features/members/components/members-skeleton";
 import { MessagesSkeleton } from "@/features/messages/components/messages-skeleton";
 import { PreferencesSkeleton } from "@/features/preferences/components/preferences-skeleton";
 import { RecordingsSkeleton } from "@/features/recordings/components/recordings-skeleton";
@@ -18,6 +19,7 @@ export function DashboardRouteSkeleton() {
 
   const isVirtualOfficeRoute = pathname.startsWith("/dashboard/virtual-office");
   const isMessagesRoute = pathname.startsWith("/dashboard/messages");
+  const isMembersRoute = pathname.startsWith("/dashboard/members");
   const isSchedulesRoute = pathname.startsWith("/dashboard/schedules");
   const isStudentAttendanceRoute = pathname.startsWith(
     "/dashboard/student-attendance",
@@ -41,6 +43,10 @@ export function DashboardRouteSkeleton() {
         {isVirtualOfficeRoute ? (
           <div className="min-h-[60vh] p-4 sm:p-6 lg:p-8">
             <VirtualOfficeSkeleton />
+          </div>
+        ) : isMembersRoute ? (
+          <div className="min-h-[60vh] p-4 sm:p-6 lg:p-8">
+            <MembersSkeleton />
           </div>
         ) : isMessagesRoute ? (
           <div className="min-h-[60vh] p-4 sm:p-6 lg:p-8">
