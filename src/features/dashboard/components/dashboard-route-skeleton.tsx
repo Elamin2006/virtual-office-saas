@@ -9,6 +9,7 @@ import { DashboardTopbarSkeleton } from "@/features/dashboard/components/dashboa
 import { MessagesSkeleton } from "@/features/messages/components/messages-skeleton";
 import { PreferencesSkeleton } from "@/features/preferences/components/preferences-skeleton";
 import { RecordingsSkeleton } from "@/features/recordings/components/recordings-skeleton";
+import { ScheduleSkeleton } from "@/features/schedules/components/schedule-skeleton";
 import { VirtualOfficeSkeleton } from "@/features/virtual-office/components/virtual-office-skeleton";
 
 export function DashboardRouteSkeleton() {
@@ -16,6 +17,7 @@ export function DashboardRouteSkeleton() {
 
   const isVirtualOfficeRoute = pathname.startsWith("/dashboard/virtual-office");
   const isMessagesRoute = pathname.startsWith("/dashboard/messages");
+  const isSchedulesRoute = pathname.startsWith("/dashboard/schedules");
   const isStudentAttendanceRoute = pathname.startsWith(
     "/dashboard/student-attendance",
   );
@@ -41,6 +43,10 @@ export function DashboardRouteSkeleton() {
         ) : isMessagesRoute ? (
           <div className="min-h-[60vh] p-4 sm:p-6 lg:p-8">
             <MessagesSkeleton />
+          </div>
+        ) : isSchedulesRoute ? (
+          <div className="min-h-[60vh] p-4 sm:p-6 lg:p-8">
+            <ScheduleSkeleton />
           </div>
         ) : isStudentAttendanceRoute ? (
           <div className="min-h-[60vh] p-4 sm:p-6 lg:p-8">
