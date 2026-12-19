@@ -360,7 +360,7 @@ interface TopbarSessionPillProps {
 function TopbarEnterOfficeLink() {
   return (
     <Link
-      href={`${PATHS.dashboard}/sessions`}
+      href={`${PATHS.dashboard}/virtual-office`}
       className="button-primary body-md-medium inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg px-4 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     >
       <LogIn aria-hidden="true" className="size-5" />

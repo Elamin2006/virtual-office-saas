@@ -4,7 +4,7 @@ import { AccessLinksPage } from "@/features/access-links/pages/access-links-page
 import { AttendancePage } from "@/features/attendance/pages/attendance-page";
 import { StudentAttendancePage } from "@/features/attendance/pages/student-attendance-page";
 import { AuditLogPage } from "@/features/audit-log/pages/audit-log-page";
-import { OverviewPage } from "@/features/overview/pages/overview-page";
+import { DashboardHomePage } from "@/features/dashboard-home/pages/dashboard-home-page";
 import { DashboardPermissionPage } from "@/features/dashboard/pages/dashboard-permission-page";
 import { MembersPage } from "@/features/members/pages/members-page";
 import { MessagesPage } from "@/features/messages/pages/messages-page";
@@ -114,7 +114,7 @@ export default async function DashboardPage({ params }: DashboardPageProps) {
         section="Overview"
         permission={PERMISSIONS.DASHBOARD_VIEW}
       >
-        <OverviewPage />
+        <DashboardHomePage />
       </DashboardPermissionPage>
     );
   }
