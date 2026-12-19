@@ -13,6 +13,7 @@ import { RecordingsPage } from "@/features/recordings/pages/recordings-page";
 import { ReportsPage } from "@/features/reports/pages/reports-page";
 import { RoomsPage } from "@/features/rooms/pages/rooms-page";
 import { SchedulesPage } from "@/features/schedules/pages/schedules-page";
+import { SessionsPage } from "@/features/sessions/pages/sessions-page";
 import { StudentsPage } from "@/features/students/pages/students-page";
 import { VirtualOfficePage } from "@/features/virtual-office/pages/virtual-office-page";
 import { PlanBillingPage } from "@/features/plan-billing/pages/plan-billing-page";
@@ -160,6 +161,8 @@ export default async function DashboardPage({ params }: DashboardPageProps) {
       <AuditLogPage />
     ) : sectionKey === "plan-billing" ? (
       <PlanBillingPage />
+    ) : sectionKey === "sessions" ? (
+      <SessionsPage />
     ) : undefined;
 
   return (

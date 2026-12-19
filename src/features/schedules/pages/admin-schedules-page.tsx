@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 
 import { CreateScheduleDialog } from "@/features/schedules/components/create-schedule-dialog";
-import { SchedulePageHeader } from "@/features/schedules/components/schedule-page-header";
+import { SchedulePageHeader } from "@/components/shared/schedule-page-header";
 import { ScheduleWeekGrid } from "@/features/schedules/components/schedule-week-grid";
 import {
   ADMIN_SCHEDULE_EVENTS,
@@ -42,7 +42,7 @@ export function AdminSchedulesPage({ canManage }: AdminSchedulesPageProps) {
     <div className="flex w-full flex-col gap-5">
       <SchedulePageHeader
         title="Schedules"
-              description={`Recurring weekly sessions in ${SCHEDULE_TIMEZONE_LABEL}. Changes apply forward; past reports keep their 
+        description={`Recurring weekly sessions in ${SCHEDULE_TIMEZONE_LABEL}. Changes apply forward; past reports keep their 
         original policy.`}
       />
 
