@@ -2,15 +2,24 @@
 
 import { useState } from "react";
 
-import { VirtualOfficeAccessLinkDialog } from "@/features/virtual-office/components/virtual-office-access-link-dialog";
+import { VirtualAccessLinkDialog } from "@/features/virtual-office/components/virtual-access-link-dialog";
 import { VirtualOfficeHeader } from "@/features/virtual-office/components/virtual-office-header";
 import { VirtualOfficeStage } from "@/features/virtual-office/components/virtual-office-stage";
+
+import type { AccessLink } from "@/features/access-links/data/access-links-mock";
+import {
+  ACCESS_LINK_STORAGE_KEY,
+  getInitialAccessLinks,
+} from "@/features/access-links/data/access-links-mock";
+
 import { usePermissions } from "@/hooks/use-permissions";
 import { PERMISSIONS } from "@/lib/authorization/permissions";
 import { useAppSelector } from "@/stores/hooks";
 
 export function VirtualOfficePage() {
   const [isAccessLinkDialogOpen, setIsAccessLinkDialogOpen] = useState(false);
+
+  const [notice, setNotice] = useState<string | null>(null);
 
   const { hasPermission } = usePermissions();
 
@@ -28,12 +37,49 @@ export function VirtualOfficePage() {
 
   const initials = getInitials(displayName);
 
+  function handleCreateAccessLink(link: AccessLink) {
+    try {
+      const saved = window.localStorage.getItem(ACCESS_LINK_STORAGE_KEY);
+
+      let currentLinks = getInitialAccessLinks();
+
+      if (saved) {
+        const parsed: unknown = JSON.parse(saved);
+
+        if (Array.isArray(parsed)) {
+          currentLinks = parsed as AccessLink[];
+        }
+      }
+
+      const updatedLinks = [
+        link,
+        ...currentLinks.filter((item) => item.id !== link.id),
+      ];
+
+      window.localStorage.setItem(
+        ACCESS_LINK_STORAGE_KEY,
+        JSON.stringify(updatedLinks),
+      );
+
+      setNotice(`Access link created for ${link.destination}.`);
+    } catch {
+      setNotice(
+        "The link was created for this session, but browser storage is unavailable.",
+      );
+    }
+
+    setIsAccessLinkDialogOpen(false);
+  }
+
   return (
     <div className="flex w-full flex-col gap-5">
       <VirtualOfficeHeader
         onInvite={
           canManageAccessLinks
-            ? () => setIsAccessLinkDialogOpen(true)
+            ? () => {
+                setNotice(null);
+                setIsAccessLinkDialogOpen(true);
+              }
             : undefined
         }
       />
@@ -43,10 +89,20 @@ export function VirtualOfficePage() {
         currentUserName={displayName}
       />
 
+      {notice ? (
+        <div
+          role="status"
+          className="rounded-lg border border-border bg-card px-4 py-3 text-sm text-muted-foreground"
+        >
+          {notice}
+        </div>
+      ) : null}
+
       {canManageAccessLinks ? (
-        <VirtualOfficeAccessLinkDialog
+        <VirtualAccessLinkDialog
           open={isAccessLinkDialogOpen}
           onOpenChange={setIsAccessLinkDialogOpen}
+          onCreate={handleCreateAccessLink}
         />
       ) : null}
     </div>
@@ -65,7 +121,6 @@ function getInitials(name: string): string {
   }
 
   const firstInitial = nameParts[0].charAt(0);
-
   const lastInitial = nameParts[nameParts.length - 1].charAt(0);
 
   return `${firstInitial}${lastInitial}`.toUpperCase();
