@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { SchedulePageHeader } from "@/features/schedules/components/schedule-page-header";
+import { SchedulePageHeader } from "@/components/shared/schedule-page-header";
 import { ScheduleWeekGrid } from "@/features/schedules/components/schedule-week-grid";
 import {
   ScheduleWeekToggle,
