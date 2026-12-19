@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { AuditLogSkeleton } from "@/features/audit-log/components/audit-log-skeleton";
 import { AttendanceSkeleton } from "@/features/attendance/components/attendance-skeleton";
 import { StudentAttendanceSkeleton } from "@/features/attendance/components/student-attendance-skeleton";
+import { DashboardHomeSkeleton } from "@/features/dashboard-home/components/dashboard-home-skeleton";
 import { OverviewSkeleton } from "@/features/overview/components/overview-skeleton";
 import { DashboardSidebarSkeleton } from "@/features/dashboard/components/dashboard-sidebar-skeleton";
 import { DashboardTopbarSkeleton } from "@/features/dashboard/components/dashboard-topbar-skeleton";
@@ -18,11 +19,16 @@ import { ScheduleSkeleton } from "@/features/schedules/components/schedule-skele
 import { SessionsSkeleton } from "@/features/sessions/components/sessions-skeleton";
 import { VirtualOfficeSkeleton } from "@/features/virtual-office/components/virtual-office-skeleton";
 import { PlanBillingSkeleton } from "@/features/plan-billing/components/plan-billing-skeleton";
+import { usePermissions } from "@/hooks/use-permissions";
+import { ROLES } from "@/lib/authorization/permissions";
 
 export function DashboardRouteSkeleton() {
   const pathname = usePathname();
+  const { role } = usePermissions();
 
   const isOverviewRoute = pathname === "/dashboard";
+  const usesDashboardHomeSkeleton =
+    role === ROLES.SENIOR_MENTOR || role === ROLES.STUDENT_MEMBER;
   const isAuditLogRoute = pathname.startsWith("/dashboard/audit-log");
   const isVirtualOfficeRoute = pathname.startsWith("/dashboard/virtual-office");
   const isMessagesRoute = pathname.startsWith("/dashboard/messages");
@@ -52,7 +58,15 @@ export function DashboardRouteSkeleton() {
 
         {isOverviewRoute ? (
           <div className="min-h-[60vh] space-y-6 p-4 sm:p-6 lg:p-8">
-            <OverviewSkeleton />
+            {usesDashboardHomeSkeleton ? (
+              <DashboardHomeSkeleton
+                variant={
+                  role === ROLES.STUDENT_MEMBER ? "student" : "mentor"
+                }
+              />
+            ) : (
+              <OverviewSkeleton />
+            )}
           </div>
         ) : isAuditLogRoute ? (
           <div className="min-h-[60vh] p-4 sm:p-6 lg:p-8">
