@@ -16,6 +16,7 @@ import {
   REPORTS_DEMO_DEFAULT_PERIOD,
   type ReportPeriod,
 } from "@/features/reports/data/reports-mock";
+import { exportReportMembersToExcel } from "@/features/reports/utils/reports-export";
 
 export function ReportsPage() {
   const [period, setPeriod] = useState<ReportPeriod>(
@@ -25,6 +26,19 @@ export function ReportsPage() {
   const [demoNotice, setDemoNotice] = useState<string | null>(null);
 
   const dataset = REPORTS_DEMO_DATA[period];
+
+  async function handleExport() {
+    try {
+      await exportReportMembersToExcel(dataset.members, period);
+      setDemoNotice(
+        `Exported ${dataset.members.length} member report rows to Excel.`,
+      );
+    } catch {
+      setDemoNotice(
+        "The Excel export could not be generated. Please try again.",
+      );
+    }
+  }
 
   function openEmailScheduleDialog() {
     setDemoNotice(null);
@@ -47,6 +61,8 @@ export function ReportsPage() {
       <ReportsPageHeader
         title="Reports"
         description="Scheduled vs attended, punctuality and connected time."
+        onExport={() => void handleExport()}
+        exportDisabled={dataset.members.length === 0}
       />
 
       <ReportsToolbar
@@ -69,7 +85,6 @@ export function ReportsPage() {
           points={dataset.hours.points}
           axisMaxHours={dataset.hours.axisMaxHours}
         />
-
         <ReportsPunctualityChart
           points={dataset.punctuality.points}
           axisMinPercent={dataset.punctuality.axisMinPercent}
@@ -87,7 +102,6 @@ export function ReportsPage() {
         >
           By member
         </h2>
-
         <ReportsMembersTable rows={dataset.members} />
       </section>
 

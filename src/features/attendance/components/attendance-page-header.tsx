@@ -26,12 +26,10 @@ export function AttendancePageHeader({
         <h1 className="text-heading-32 font-bold tracking-tight text-foreground">
           {title}
         </h1>
-
         <p className="body-sm-regular mt-1.5 text-muted-foreground">
           {description}
         </p>
       </div>
-
       <button
         type="button"
         onClick={onExport}
@@ -43,7 +41,7 @@ export function AttendancePageHeader({
         )}
       >
         <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />
-        Export CSV
+        Export Excel
       </button>
     </header>
   );

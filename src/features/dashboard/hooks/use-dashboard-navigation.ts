@@ -211,6 +211,12 @@ const SIDEBAR_NAVIGATION: Record<
           badgeKey: "studentAttendance",
         },
         {
+          label: "Students",
+          href: "/dashboard/students",
+          icon: UsersRound,
+          permission: PERMISSIONS.ATTENDANCE_VIEW_STUDENTS,
+        },
+        {
           label: "Recording",
           href: "/dashboard/recordings",
           icon: Video,

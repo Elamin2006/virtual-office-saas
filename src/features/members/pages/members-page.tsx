@@ -5,20 +5,24 @@ import { useState } from "react";
 import {
   InviteMembersDialog,
   type InviteMembersResult,
-} from "@/features/members/components/invite-members-dialog";
+} from "@/components/shared/invite-members-dialog";
 import { MembersFilters } from "@/features/members/components/members-filters";
 import { MembersPageHeader } from "@/features/members/components/members-page-header";
 import { MembersTable } from "@/features/members/components/members-table";
 import { RevokeSessionsDialog } from "@/features/members/components/revoke-sessions-dialog";
 import {
   MEMBERS_ALL_VALUE,
+  MEMBERS_DEMO_ORGANIZATION_NAME,
   MEMBERS_DEMO_ROWS,
   MEMBERS_SUMMARY_LABEL,
+  MEMBER_ROLES,
+  MEMBER_TEAMS,
   type MemberRole,
   type MemberRow,
   type MembersTabValue,
   type MembersTeamFilterValue,
 } from "@/features/members/data/members-mock";
+import { inviteMembersSchema } from "@/features/members/schemas/invite-members.schema";
 import { usePermissions } from "@/hooks/use-permissions";
 import { PERMISSIONS } from "@/lib/authorization/permissions";
 
@@ -28,7 +32,6 @@ function createInitialMembers(): MemberRow[] {
 
 export function MembersPage() {
   const { hasPermission } = usePermissions();
-
   const canManage = hasPermission(PERMISSIONS.MEMBERS_MANAGE);
 
   const [members, setMembers] = useState<MemberRow[]>(createInitialMembers);
@@ -39,22 +42,12 @@ export function MembersPage() {
   const [demoNotice, setDemoNotice] = useState<string | null>(null);
 
   const filteredMembers = members.filter((member) => {
-    if (tab === "mentors" && member.role !== "Mentor") {
-      return false;
-    }
-
-    if (tab === "students" && member.role !== "Student") {
-      return false;
-    }
-
+    if (tab === "mentors" && member.role !== "Mentor") return false;
+    if (tab === "students" && member.role !== "Student") return false;
     if (tab === "pending_invites" && member.membership !== "invite_pending") {
       return false;
     }
-
-    if (team !== MEMBERS_ALL_VALUE && member.team !== team) {
-      return false;
-    }
-
+    if (team !== MEMBERS_ALL_VALUE && member.team !== team) return false;
     return true;
   });
 
@@ -71,20 +64,20 @@ export function MembersPage() {
   function handleInviteSubmitted(result: InviteMembersResult) {
     setIsInviteOpen(false);
 
-    const invitationLabel =
-      result.count === 1 ? "invitation" : "invitations";
+    const invitationLabel = result.count === 1 ? "invitation" : "invitations";
+    const selectedTeam = MEMBER_TEAMS.find((option) => option === result.team);
+    const selectedRole = MEMBER_ROLES.find((option) => option === result.role);
+
+    if (!selectedTeam || !selectedRole) return;
 
     setDemoNotice(
-      `Demo only: ${result.count} ${invitationLabel} for ${result.team} (${result.role}) passed validation. No SMS was sent.`,
+      `Demo only: ${result.count} ${invitationLabel} for ${selectedTeam} (${selectedRole}) passed validation. No SMS was sent to ${MEMBERS_DEMO_ORGANIZATION_NAME}.`,
     );
   }
 
   function handleRoleChange(memberId: string, role: MemberRole) {
     const target = members.find((member) => member.id === memberId);
-
-    if (!target) {
-      return;
-    }
+    if (!target) return;
 
     setMembers((current) =>
       current.map((member) =>
@@ -103,14 +96,10 @@ export function MembersPage() {
   }
 
   function handleRevokeConfirmed() {
-    if (!revokeTarget) {
-      return;
-    }
+    if (!revokeTarget) return;
 
     const name = revokeTarget.name;
-
     setRevokeTarget(null);
-
     setDemoNotice(
       `Demo only: sessions for ${name} were not revoked. No server change was made.`,
     );
@@ -143,7 +132,6 @@ export function MembersPage() {
           onTabChange={setTab}
           onTeamChange={setTeam}
         />
-
         <MembersTable
           rows={filteredMembers}
           canManage={canManage}
@@ -157,6 +145,10 @@ export function MembersPage() {
         <InviteMembersDialog
           onClose={() => setIsInviteOpen(false)}
           onSubmitted={handleInviteSubmitted}
+          schema={inviteMembersSchema}
+          teams={MEMBER_TEAMS}
+          roles={MEMBER_ROLES}
+          organizationName={MEMBERS_DEMO_ORGANIZATION_NAME}
         />
       ) : null}
 
