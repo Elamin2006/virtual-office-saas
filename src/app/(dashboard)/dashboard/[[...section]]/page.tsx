@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation";
 
+import { AccessLinksPage } from "@/features/access-links/pages/access-links-page";
 import { AttendancePage } from "@/features/attendance/pages/attendance-page";
 import { StudentAttendancePage } from "@/features/attendance/pages/student-attendance-page";
+import { AuditLogPage } from "@/features/audit-log/pages/audit-log-page";
 import { OverviewPage } from "@/features/overview/pages/overview-page";
 import { DashboardPermissionPage } from "@/features/dashboard/pages/dashboard-permission-page";
 import { MembersPage } from "@/features/members/pages/members-page";
@@ -12,8 +14,6 @@ import { ReportsPage } from "@/features/reports/pages/reports-page";
 import { RoomsPage } from "@/features/rooms/pages/rooms-page";
 import { SchedulesPage } from "@/features/schedules/pages/schedules-page";
 import { StudentsPage } from "@/features/students/pages/students-page";
-
-import { AccessLinksPage } from "@/features/access-links/pages/access-links-page";
 import { VirtualOfficePage } from "@/features/virtual-office/pages/virtual-office-page";
 
 import { PERMISSIONS } from "@/lib/authorization/permissions";
@@ -87,7 +87,7 @@ const DASHBOARD_SECTIONS = {
   },
   "audit-log": {
     title: "Audit log",
-    permission: PERMISSIONS.ATTENDANCE_VIEW_ORGANIZATION,
+    permission: PERMISSIONS.AUDIT_LOG_VIEW,
   },
   "plan-billing": {
     title: "Plan & Billing",
@@ -155,6 +155,8 @@ export default async function DashboardPage({ params }: DashboardPageProps) {
       <RecordingsPage />
     ) : sectionKey === "reports" ? (
       <ReportsPage />
+    ) : sectionKey === "audit-log" ? (
+      <AuditLogPage />
     ) : undefined;
 
   return (
