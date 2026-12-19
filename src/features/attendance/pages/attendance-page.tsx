@@ -3,7 +3,6 @@
 import { useState } from "react";
 
 import { AttendanceAdjustDialog } from "@/features/attendance/components/attendance-adjust-dialog";
-import { AttendanceExportDialog } from "@/features/attendance/components/attendance-export-dialog";
 import { AttendanceFilters } from "@/features/attendance/components/attendance-filters";
 import { AttendanceOverviewCards } from "@/features/attendance/components/attendance-overview-cards";
 import { AttendancePageHeader } from "@/features/attendance/components/attendance-page-header";
@@ -11,11 +10,11 @@ import { AttendanceTable } from "@/features/attendance/components/attendance-tab
 import {
   ATTENDANCE_ALL_VALUE,
   ATTENDANCE_DEFAULT_DATE,
-  buildAttendanceCsv,
   countAttendanceByStatus,
   TODAYS_ATTENDANCE_ROWS,
   type AttendanceRow,
 } from "@/features/attendance/data/attendance-mock";
+import { exportAttendanceToExcel } from "@/features/attendance/utils/attendance-export";
 import { usePermissions } from "@/hooks/use-permissions";
 import { PERMISSIONS } from "@/lib/authorization/permissions";
 
@@ -23,41 +22,38 @@ const NO_ROWS: readonly AttendanceRow[] = [];
 
 export function AttendancePage() {
   const { hasPermission } = usePermissions();
-
   const canAdjust = hasPermission(PERMISSIONS.ATTENDANCE_CORRECT);
 
   const [date, setDate] = useState<string>(ATTENDANCE_DEFAULT_DATE);
   const [team, setTeam] = useState<string>(ATTENDANCE_ALL_VALUE);
   const [role, setRole] = useState<string>(ATTENDANCE_ALL_VALUE);
   const [status, setStatus] = useState<string>(ATTENDANCE_ALL_VALUE);
-
-  const [isExportOpen, setIsExportOpen] = useState(false);
   const [adjustTarget, setAdjustTarget] = useState<AttendanceRow | null>(null);
   const [demoNotice, setDemoNotice] = useState<string | null>(null);
 
-  // Only the default date has demo fixtures; other dates show the empty state.
   const dateRows =
     date === ATTENDANCE_DEFAULT_DATE ? TODAYS_ATTENDANCE_ROWS : NO_ROWS;
-
   const statusCounts = countAttendanceByStatus(dateRows);
 
   const filteredRows = dateRows.filter((row) => {
-    if (team !== ATTENDANCE_ALL_VALUE && row.team !== team) {
-      return false;
-    }
-
-    if (role !== ATTENDANCE_ALL_VALUE && row.role !== role) {
-      return false;
-    }
-
-    if (status !== ATTENDANCE_ALL_VALUE && row.status !== status) {
-      return false;
-    }
-
+    if (team !== ATTENDANCE_ALL_VALUE && row.team !== team) return false;
+    if (role !== ATTENDANCE_ALL_VALUE && row.role !== role) return false;
+    if (status !== ATTENDANCE_ALL_VALUE && row.status !== status) return false;
     return true;
   });
 
-  const csv = buildAttendanceCsv(filteredRows);
+  async function handleExport() {
+    try {
+      await exportAttendanceToExcel(filteredRows);
+      setDemoNotice(
+        `Exported ${filteredRows.length} attendance records to Excel.`,
+      );
+    } catch {
+      setDemoNotice(
+        "The Excel export could not be generated. Please try again.",
+      );
+    }
+  }
 
   function resetFilters() {
     setTeam(ATTENDANCE_ALL_VALUE);
@@ -75,7 +71,7 @@ export function AttendancePage() {
       <AttendancePageHeader
         title="Today’s attendance"
         description="Statuses are final only after each session and its verification window end."
-        onExport={() => setIsExportOpen(true)}
+        onExport={() => void handleExport()}
         exportDisabled={filteredRows.length === 0}
       />
 
@@ -104,7 +100,6 @@ export function AttendancePage() {
           onRoleChange={setRole}
           onStatusChange={setStatus}
         />
-
         <AttendanceTable
           rows={filteredRows}
           canAdjust={canAdjust}
@@ -112,12 +107,6 @@ export function AttendancePage() {
           onResetFilters={resetFilters}
         />
       </section>
-
-      <AttendanceExportDialog
-        open={isExportOpen}
-        onOpenChange={setIsExportOpen}
-        csv={csv}
-      />
 
       {adjustTarget ? (
         <AttendanceAdjustDialog

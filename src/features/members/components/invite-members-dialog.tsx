@@ -34,6 +34,7 @@ import { cn } from "@/lib/utils";
 
 export interface InviteMembersResult {
   count: number;
+  phoneNumbers: string[];
   team: MemberTeam;
   role: MemberRole;
 }
@@ -41,6 +42,10 @@ export interface InviteMembersResult {
 interface InviteMembersDialogProps {
   onClose: () => void;
   onSubmitted: (result: InviteMembersResult) => void;
+  allowedRoles?: readonly MemberRole[];
+  defaultRole?: MemberRole;
+  title?: string;
+  description?: string;
 }
 
 const PHONE_PLACEHOLDER = "+20 10 5555 0101\n+20 11 5555 0202";
@@ -48,61 +53,58 @@ const PHONE_PLACEHOLDER = "+20 10 5555 0101\n+20 11 5555 0202";
 export function InviteMembersDialog({
   onClose,
   onSubmitted,
+  allowedRoles = MEMBER_ROLES,
+  defaultRole,
+  title = "Invite members",
+  description = `They’ll get an SMS invite to join ${MEMBERS_DEMO_ORGANIZATION_NAME}.`,
 }: InviteMembersDialogProps) {
+  const roleOptions = MEMBER_ROLES.filter((role) =>
+    allowedRoles.includes(role),
+  );
+  const initialRole =
+    defaultRole && roleOptions.includes(defaultRole) ? defaultRole : "";
   const form = useForm<InviteMembersFormValues>({
     resolver: zodResolver(inviteMembersSchema),
     defaultValues: {
-      // Demo draft mirrors the supplied design so the dialog is easy to preview.
       phoneNumbers: PHONE_PLACEHOLDER,
       team: "",
-      role: "",
+      role: initialRole,
     },
   });
 
   const phoneNumbersId = useId();
   const teamId = useId();
   const roleId = useId();
-
   const phoneNumbersError = form.formState.errors.phoneNumbers?.message;
 
   function handleOpenChange(open: boolean) {
-    if (!open) {
-      onClose();
-    }
+    if (!open) onClose();
   }
 
   function onSubmit(values: InviteMembersFormValues) {
     const team = MEMBER_TEAMS.find((option) => option === values.team);
-    const role = MEMBER_ROLES.find((option) => option === values.role);
+    const role = roleOptions.find((option) => option === values.role);
+    const phoneNumbers = parsePhoneLines(values.phoneNumbers);
 
-    if (!team || !role) {
-      return;
-    }
+    if (!team || !role || phoneNumbers.length === 0) return;
 
     // Frontend demonstration only. No SMS is sent and no API request is performed.
-    onSubmitted({
-      count: parsePhoneLines(values.phoneNumbers).length,
-      team,
-      role,
-    });
+    onSubmitted({ count: phoneNumbers.length, phoneNumbers, team, role });
   }
 
   return (
     <Dialog open onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-[576px]">
+      <DialogContent className="sm:max-w-xl">
         <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
-          <DialogTitle className="text-heading-24">Invite members</DialogTitle>
-
+          <DialogTitle className="text-heading-24">{title}</DialogTitle>
           <DialogDescription className="mt-1.5">
-            They&rsquo;ll get an SMS invite to join{" "}
-            {MEMBERS_DEMO_ORGANIZATION_NAME}.
+            {description}
           </DialogDescription>
 
           <Field data-invalid={Boolean(phoneNumbersError)} className="mt-6">
             <FieldLabel htmlFor={phoneNumbersId}>
               Phone numbers, one per line
             </FieldLabel>
-
             <textarea
               id={phoneNumbersId}
               rows={3}
@@ -116,7 +118,6 @@ export function InviteMembersDialog({
               className="form-control body-md-regular h-auto! min-h-24 resize-y py-3"
               {...form.register("phoneNumbers")}
             />
-
             <FieldError id={`${phoneNumbersId}-error`}>
               {phoneNumbersError}
             </FieldError>
@@ -130,20 +131,16 @@ export function InviteMembersDialog({
                 const selected = MEMBER_TEAMS.find(
                   (option) => option === field.value,
                 );
-
                 return (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel htmlFor={teamId} className="sr-only">
                       Team
                     </FieldLabel>
-
                     <Select
                       name={field.name}
                       value={field.value === "" ? null : field.value}
                       onValueChange={(value) =>
-                        field.onChange(
-                          typeof value === "string" ? value : "",
-                        )
+                        field.onChange(typeof value === "string" ? value : "")
                       }
                     >
                       <SelectTrigger
@@ -158,7 +155,6 @@ export function InviteMembersDialog({
                       >
                         <span>{selected ?? "Team"}</span>
                       </SelectTrigger>
-
                       <SelectContent>
                         {MEMBER_TEAMS.map((option) => (
                           <SelectItem key={option} value={option}>
@@ -167,7 +163,6 @@ export function InviteMembersDialog({
                         ))}
                       </SelectContent>
                     </Select>
-
                     <FieldError>{fieldState.error?.message}</FieldError>
                   </Field>
                 );
@@ -178,23 +173,19 @@ export function InviteMembersDialog({
               control={form.control}
               name="role"
               render={({ field, fieldState }) => {
-                const selected = MEMBER_ROLES.find(
+                const selected = roleOptions.find(
                   (option) => option === field.value,
                 );
-
                 return (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel htmlFor={roleId} className="sr-only">
                       Role
                     </FieldLabel>
-
                     <Select
                       name={field.name}
                       value={field.value === "" ? null : field.value}
                       onValueChange={(value) =>
-                        field.onChange(
-                          typeof value === "string" ? value : "",
-                        )
+                        field.onChange(typeof value === "string" ? value : "")
                       }
                     >
                       <SelectTrigger
@@ -209,16 +200,14 @@ export function InviteMembersDialog({
                       >
                         <span>{selected ?? "Role"}</span>
                       </SelectTrigger>
-
                       <SelectContent>
-                        {MEMBER_ROLES.map((option) => (
+                        {roleOptions.map((option) => (
                           <SelectItem key={option} value={option}>
                             {option}
                           </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
-
                     <FieldError>{fieldState.error?.message}</FieldError>
                   </Field>
                 );
@@ -236,11 +225,10 @@ export function InviteMembersDialog({
             >
               Close
             </Button>
-
             <Button
               type="submit"
               size="48"
-              disabled={form.formState.isSubmitting}
+              disabled={form.formState.isSubmitting || roleOptions.length === 0}
               className="h-10! w-auto! rounded-lg px-5 text-base! font-medium!"
             >
               Send invitation

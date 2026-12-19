@@ -3,29 +3,38 @@
 import { useState } from "react";
 
 import { AttendanceEditRequestDialog } from "@/features/attendance/components/attendance-edit-request-dialog";
-import { AttendanceExportDialog } from "@/features/attendance/components/attendance-export-dialog";
 import { AttendancePageHeader } from "@/features/attendance/components/attendance-page-header";
 import { StudentAttendanceSummaryCards } from "@/features/attendance/components/student-attendance-summary-cards";
 import { StudentAttendanceTable } from "@/features/attendance/components/student-attendance-table";
 import {
-  buildStudentAttendanceCsv,
   STUDENT_ATTENDANCE_ROWS,
   STUDENT_ATTENDANCE_SUMMARY,
   type StudentAttendanceRow,
 } from "@/features/attendance/data/attendance-mock";
+import { exportStudentAttendanceToExcel } from "@/features/attendance/utils/attendance-export";
 
 export function StudentAttendancePage() {
-  const [isExportOpen, setIsExportOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<StudentAttendanceRow | null>(
     null,
   );
   const [demoNotice, setDemoNotice] = useState<string | null>(null);
 
-  const csv = buildStudentAttendanceCsv(STUDENT_ATTENDANCE_ROWS);
-
   function openEditRequestDialog(row: StudentAttendanceRow) {
     setDemoNotice(null);
     setEditTarget(row);
+  }
+
+  async function handleExport() {
+    try {
+      await exportStudentAttendanceToExcel(STUDENT_ATTENDANCE_ROWS);
+      setDemoNotice(
+        `Exported ${STUDENT_ATTENDANCE_ROWS.length} student attendance records to Excel.`,
+      );
+    } catch {
+      setDemoNotice(
+        "The Excel export could not be generated. Please try again.",
+      );
+    }
   }
 
   return (
@@ -33,7 +42,7 @@ export function StudentAttendancePage() {
       <AttendancePageHeader
         title="Students’ attendance"
         description="Frontend cohort, today. Admins make changes; you can request one with a reason."
-        onExport={() => setIsExportOpen(true)}
+        onExport={() => void handleExport()}
       />
 
       {demoNotice ? (
@@ -56,12 +65,6 @@ export function StudentAttendancePage() {
           onRequestEdit={openEditRequestDialog}
         />
       </section>
-
-      <AttendanceExportDialog
-        open={isExportOpen}
-        onOpenChange={setIsExportOpen}
-        csv={csv}
-      />
 
       {editTarget ? (
         <AttendanceEditRequestDialog

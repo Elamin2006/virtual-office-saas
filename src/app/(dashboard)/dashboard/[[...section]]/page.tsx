@@ -13,6 +13,7 @@ import { RoomsPage } from "@/features/rooms/pages/rooms-page";
 import { SchedulesPage } from "@/features/schedules/pages/schedules-page";
 import { VirtualOfficePage } from "@/features/virtual-office/pages/virtual-office-page";
 import { PERMISSIONS } from "@/lib/authorization/permissions";
+import { StudentsPage } from "@/features/students/pages/students-page";
 
 interface DashboardPageProps {
   params: Promise<{
@@ -20,101 +21,57 @@ interface DashboardPageProps {
   }>;
 }
 
+
+
+
+
 const DASHBOARD_SECTIONS = {
   "virtual-office": {
     title: "Virtual office",
     permission: PERMISSIONS.SESSIONS_JOIN,
   },
-
-  messages: {
-    title: "Message",
-    permission: PERMISSIONS.SESSIONS_COMMUNICATE,
-  },
-
+  messages: { title: "Message", permission: PERMISSIONS.SESSIONS_COMMUNICATE },
   platform: {
     title: "Platform management",
     permission: PERMISSIONS.PLATFORM_MANAGE,
   },
-
-  members: {
-    title: "Members",
-    permission: PERMISSIONS.MEMBERS_VIEW,
-  },
-
+  members: { title: "Members", permission: PERMISSIONS.MEMBERS_VIEW },
   students: {
-    title: "Student",
-    permission: PERMISSIONS.MEMBERS_VIEW,
+    title: "Students",
+    permission: PERMISSIONS.ATTENDANCE_VIEW_STUDENTS,
   },
-
-  schedules: {
-    title: "Schedules",
-    permission: PERMISSIONS.SCHEDULES_VIEW_OWN,
-  },
-
-  workspaces: {
-    title: "Workspaces",
-    permission: PERMISSIONS.WORKSPACES_VIEW,
-  },
-
+  schedules: { title: "Schedules", permission: PERMISSIONS.SCHEDULES_VIEW_OWN },
+  workspaces: { title: "Workspaces", permission: PERMISSIONS.WORKSPACES_VIEW },
   "guest-space": {
     title: "Guest space",
     permission: PERMISSIONS.GUEST_SPACE_JOIN,
   },
-
   attendance: {
     title: "Today’s attendance",
     permission: PERMISSIONS.ATTENDANCE_VIEW_ORGANIZATION,
   },
-
   "student-attendance": {
     title: "Student attendance",
     permission: PERMISSIONS.ATTENDANCE_VIEW_STUDENTS,
   },
-
-  reports: {
-    title: "Reports",
-    permission: PERMISSIONS.REPORTS_VIEW,
-  },
-
-  sessions: {
-    title: "Sessions",
-    permission: PERMISSIONS.SESSIONS_JOIN,
-  },
-
-  rooms: {
-    title: "Rooms",
-    permission: PERMISSIONS.ROOMS_JOIN,
-  },
-
-  recordings: {
-    title: "Recording",
-    permission: PERMISSIONS.SESSIONS_JOIN,
-  },
-
+  reports: { title: "Reports", permission: PERMISSIONS.REPORTS_VIEW },
+  sessions: { title: "Sessions", permission: PERMISSIONS.SESSIONS_JOIN },
+  rooms: { title: "Rooms", permission: PERMISSIONS.ROOMS_JOIN },
+  recordings: { title: "Recording", permission: PERMISSIONS.SESSIONS_JOIN },
   "access-links": {
     title: "Access Link",
     permission: PERMISSIONS.LINKS_MANAGE,
   },
-
   "audit-log": {
     title: "Audit log",
     permission: PERMISSIONS.ATTENDANCE_VIEW_ORGANIZATION,
   },
-
   "plan-billing": {
     title: "Plan & Billing",
     permission: PERMISSIONS.POLICIES_MANAGE,
   },
-
-  preferences: {
-    title: "Preferences",
-    permission: PERMISSIONS.DASHBOARD_VIEW,
-  },
-
-  settings: {
-    title: "Settings",
-    permission: PERMISSIONS.POLICIES_MANAGE,
-  },
+  preferences: { title: "Preferences", permission: PERMISSIONS.DASHBOARD_VIEW },
+  settings: { title: "Settings", permission: PERMISSIONS.POLICIES_MANAGE },
 } as const;
 
 export default async function DashboardPage({ params }: DashboardPageProps) {
@@ -131,18 +88,12 @@ export default async function DashboardPage({ params }: DashboardPageProps) {
     );
   }
 
-  if (section.length !== 1) {
-    notFound();
-  }
+  if (section.length !== 1) notFound();
 
   const sectionKey = section[0];
-
   const currentSection =
     DASHBOARD_SECTIONS[sectionKey as keyof typeof DASHBOARD_SECTIONS];
-
-  if (!currentSection) {
-    notFound();
-  }
+  if (!currentSection) notFound();
 
   const content =
     sectionKey === "virtual-office" ? (
@@ -155,6 +106,8 @@ export default async function DashboardPage({ params }: DashboardPageProps) {
       <SchedulesPage />
     ) : sectionKey === "attendance" ? (
       <AttendancePage />
+    ) : sectionKey === "students" ? (
+      <StudentsPage />
     ) : sectionKey === "student-attendance" ? (
       <StudentAttendancePage />
     ) : sectionKey === "preferences" ? (
