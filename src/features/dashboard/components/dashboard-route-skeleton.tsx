@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 
+import { AuditLogSkeleton } from "@/features/audit-log/components/audit-log-skeleton";
 import { AttendanceSkeleton } from "@/features/attendance/components/attendance-skeleton";
 import { StudentAttendanceSkeleton } from "@/features/attendance/components/student-attendance-skeleton";
 import { OverviewSkeleton } from "@/features/overview/components/overview-skeleton";
@@ -20,6 +21,7 @@ export function DashboardRouteSkeleton() {
   const pathname = usePathname();
 
   const isOverviewRoute = pathname === "/dashboard";
+  const isAuditLogRoute = pathname.startsWith("/dashboard/audit-log");
   const isVirtualOfficeRoute = pathname.startsWith("/dashboard/virtual-office");
   const isMessagesRoute = pathname.startsWith("/dashboard/messages");
   const isMembersRoute = pathname.startsWith("/dashboard/members");
@@ -47,6 +49,10 @@ export function DashboardRouteSkeleton() {
         {isOverviewRoute ? (
           <div className="min-h-[60vh] space-y-6 p-4 sm:p-6 lg:p-8">
             <OverviewSkeleton />
+          </div>
+        ) : isAuditLogRoute ? (
+          <div className="min-h-[60vh] p-4 sm:p-6 lg:p-8">
+            <AuditLogSkeleton />
           </div>
         ) : isVirtualOfficeRoute ? (
           <div className="min-h-[60vh] p-4 sm:p-6 lg:p-8">
