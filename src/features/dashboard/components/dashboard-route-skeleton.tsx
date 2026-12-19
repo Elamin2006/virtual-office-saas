@@ -16,6 +16,7 @@ import { ReportsSkeleton } from "@/features/reports/components/reports-skeleton"
 import { RoomsSkeleton } from "@/features/rooms/components/rooms-skeleton";
 import { ScheduleSkeleton } from "@/features/schedules/components/schedule-skeleton";
 import { VirtualOfficeSkeleton } from "@/features/virtual-office/components/virtual-office-skeleton";
+import { PlanBillingSkeleton } from "@/features/plan-billing/components/plan-billing-skeleton";
 
 export function DashboardRouteSkeleton() {
   const pathname = usePathname();
@@ -34,6 +35,7 @@ export function DashboardRouteSkeleton() {
   const isRecordingsRoute = pathname.startsWith("/dashboard/recordings");
   const isReportsRoute = pathname.startsWith("/dashboard/reports");
   const isRoomsRoute = pathname.startsWith("/dashboard/rooms");
+  const isPlanBillingRoute = pathname.startsWith("/dashboard/plan-billing");
 
   return (
     <div
@@ -93,6 +95,10 @@ export function DashboardRouteSkeleton() {
         ) : isRoomsRoute ? (
           <div className="min-h-[60vh] p-4 sm:p-6 lg:p-8">
             <RoomsSkeleton />
+          </div>
+        ) : isPlanBillingRoute ? (
+          <div className="min-h-[60vh] p-4 sm:p-6 lg:p-8">
+            <PlanBillingSkeleton />
           </div>
         ) : (
           <div className="min-h-[60vh] animate-pulse space-y-8 p-4 sm:p-6 lg:p-8">

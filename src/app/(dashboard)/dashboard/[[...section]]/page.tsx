@@ -15,6 +15,7 @@ import { RoomsPage } from "@/features/rooms/pages/rooms-page";
 import { SchedulesPage } from "@/features/schedules/pages/schedules-page";
 import { StudentsPage } from "@/features/students/pages/students-page";
 import { VirtualOfficePage } from "@/features/virtual-office/pages/virtual-office-page";
+import { PlanBillingPage } from "@/features/plan-billing/pages/plan-billing-page";
 
 import { PERMISSIONS } from "@/lib/authorization/permissions";
 
@@ -91,7 +92,7 @@ const DASHBOARD_SECTIONS = {
   },
   "plan-billing": {
     title: "Plan & Billing",
-    permission: PERMISSIONS.POLICIES_MANAGE,
+    permission: PERMISSIONS.BILLING_VIEW,
   },
   preferences: {
     title: "Preferences",
@@ -157,6 +158,8 @@ export default async function DashboardPage({ params }: DashboardPageProps) {
       <ReportsPage />
     ) : sectionKey === "audit-log" ? (
       <AuditLogPage />
+    ) : sectionKey === "plan-billing" ? (
+      <PlanBillingPage />
     ) : undefined;
 
   return (

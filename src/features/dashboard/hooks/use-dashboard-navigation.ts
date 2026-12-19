@@ -155,7 +155,7 @@ const SIDEBAR_NAVIGATION: Record<
           label: "Plan & Billing",
           href: "/dashboard/plan-billing",
           icon: BadgePercent,
-          permission: PERMISSIONS.POLICIES_MANAGE,
+          permission: PERMISSIONS.BILLING_VIEW,
         },
         {
           label: "Preferences",
