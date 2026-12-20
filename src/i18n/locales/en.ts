@@ -480,6 +480,145 @@ const en = {
       rights: "© Cirvo. All rights reserved.",
     },
   },
+
+  marketingFeatures: {
+    hero: {
+      eyebrow: "Feature",
+      title: "Everything your team needs to work together, in one place",
+      description:
+        "A virtual office you move around in, attendance that counts itself, and recordings saved to Drive without anyone remembering.",
+      imageAlt:
+        "Isometric illustration of the Cirvo virtual office with rooms, desks, a lounge, and team avatars",
+    },
+
+    loadingLabel: "Loading the Cirvo features page",
+
+    sixParts: {
+      title: "Six parts that work together",
+      description:
+        "Each part feeds the next, so attendance and reports come from what really happened.",
+
+      virtualOffice: {
+        title: "Virtual office",
+        description:
+          "Rooms, desks and a lounge. Walk up to someone and audio and video start on their own; private rooms stay locked.",
+        rooms: {
+          lobby: "Lobby",
+          public: "Public",
+          mentorRoom: "Mentor Room A",
+          private: "Private",
+          mentor: "Yusuf, mentor",
+          student: "Nour, student",
+          lounge: "Lounge",
+          proximityAudio: "Proximity audio",
+          focusRoom: "Focus room",
+          quiet: "Quiet",
+        },
+        onlineSummary: "14 online now, 2 talking in the Lobby",
+        demoCta: "Walk around the demo",
+        avatarsLabel: "Members active in the office",
+      },
+
+      attendance: {
+        title: "Smart attendance",
+        description: "Every event becomes one clear status.",
+        events: {
+          joined: "Joined",
+          heartbeat: "Heartbeat confirmed",
+          disconnected: "Disconnected",
+          reconnected: "Reconnected, not double counted",
+        },
+        status: "On Time",
+      },
+
+      reports: {
+        title: "Reports",
+        description: "Daily, weekly and monthly, exportable to CSV.",
+        value: "93%",
+        delta: "15%",
+        caption: "Punctuality, last 8 weeks",
+        chartLabel:
+          "Punctuality trend over the last 8 weeks, rising to 93 percent",
+      },
+
+      schedules: {
+        title: "Schedules",
+        description: "Days, hours, time zone and grace period.",
+        chartLabel: "Weekly schedule hours across seven days",
+      },
+
+      recordings: {
+        title: "Recordings to Drive",
+        description: "Uploads to your folder, with retries.",
+        items: {
+          standup: "Frontend standup",
+          critique: "Design critique",
+        },
+        status: {
+          uploaded: "Uploaded",
+          uploading: "Uploading",
+        },
+        uploadLabel: "Upload progress for Design critique",
+      },
+
+      accessLinks: {
+        title: "Access links",
+        description: "The right door, and only that door.",
+        rows: {
+          private: {
+            label: "Private",
+            meta: "sign-in required",
+          },
+          guest: {
+            label: "Guest",
+            meta: "expires Dec 8",
+          },
+          passwordless: {
+            label: "Passwordless",
+            meta: "single use",
+          },
+        },
+      },
+    },
+
+    details: {
+      title: "The details that make a difference",
+      description:
+        "Small things that make the numbers in your reports worth trusting.",
+      usualTitle: "The usual attendance sheet",
+      cirvoTitle: "With Cirvo",
+      usual: {
+        reconnects: {
+          label: "Reconnects",
+          description:
+            "Two tabs or a dropped connection get counted twice.",
+        },
+        verification: {
+          label: "Verification window",
+          description:
+            "Marked absent at 6:01 PM, before anyone had a chance to join.",
+        },
+        corrections: {
+          label: "Corrections",
+          description: "Cells edited quietly, with no record of who or why.",
+        },
+        measured: {
+          label: "What gets measured",
+          description: 'One number labelled "hours worked".',
+        },
+      },
+      cirvo: {
+        reconnects:
+          "Counted once across tabs and devices, with disconnected time kept separate.",
+        verification:
+          "Absent only after the session and its verification window end.",
+        corrections:
+          "Every change needs a reason and lands in the audit log with the actor and time.",
+        measured:
+          "Connected time, idle time and audio/video participation, each shown honestly on its own.",
+      },
+    },
+  },
 } as const;
 
 export default en;

@@ -50,9 +50,7 @@ export function MarketingHeader() {
         >
           <ul className="flex items-center gap-1">
             {MARKETING_NAV_ITEMS.map((item) => {
-              const isActive =
-                item.href === MARKETING_PATHS.home &&
-                pathname === MARKETING_PATHS.home;
+              const isActive = pathname === item.href;
 
               return (
                 <li key={item.href}>

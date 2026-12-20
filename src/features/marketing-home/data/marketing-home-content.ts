@@ -3,7 +3,7 @@ import { PATHS } from "@/lib/paths";
 
 export const MARKETING_PATHS = {
   home: PATHS.root,
-  features: "/#features",
+  features: "/features",
   about: "/about",
   pricing: "/#pricing",
   security: "/#security",
