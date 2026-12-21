@@ -147,6 +147,478 @@ const en = {
         "Bring your team together and manage your workspace in one place.",
     },
   },
+
+  marketingHome: {
+    nav: {
+      home: "Home",
+      features: "Features",
+      about: "About",
+      pricing: "Pricing",
+      security: "Security",
+      help: "Help",
+      signIn: "Sign in",
+      getStarted: "Get started",
+      openMenu: "Open navigation menu",
+      closeMenu: "Close navigation menu",
+      primaryLabel: "Main navigation",
+      mobileTitle: "Site navigation",
+      mobileDescription:
+        "Browse Cirvo sections and account actions, then close this menu.",
+    },
+
+    hero: {
+      title:
+        "The office your team walks into, and the attendance that proves it.",
+      description:
+        "Cirvo is a virtual office where mentors and students meet, talk, and get real work done — while every join, session, and connected hour is measured and reported.",
+      primaryCta: "Create account",
+      secondaryCta: "Watch the demo",
+      imageAlt:
+        "Isometric illustration of the Cirvo virtual office with meeting rooms, shared desks, and team avatars",
+      workspaceBadgeTitle: "Private workspace",
+      workspaceBadgeSubtitle: "Your team only",
+      recordingBadgeTitle: "Recording uploaded",
+      recordingBadgeSubtitle: "Google Drive · just now",
+    },
+
+    trustedBy: {
+      label: "Trusted by teams at",
+    },
+
+    loadingLabel: "Loading the Cirvo home page",
+
+    steps: {
+      eyebrow: "How attendance is counted",
+      title: "From schedule to report, without anyone filling a sheet",
+      description:
+        "Attendance is calculated from what actually happens in the office, not from what was typed later.",
+      items: {
+        schedule: {
+          title: "Schedule",
+          description:
+            "Recurring sessions, teams, grace periods, and expected hours are set in advance.",
+        },
+        join: {
+          title: "Join",
+          description:
+            "Members join from any browser and enter the office. Every join is verified and time-stamped by the server.",
+        },
+        monitor: {
+          title: "Monitor",
+          description:
+            "Server-confirmed heartbeats track connected time, and interruptions are recorded as they happen.",
+        },
+        report: {
+          title: "Report",
+          description:
+            "Punctuality and attendance reports update from real events, ready to review or export.",
+        },
+      },
+    },
+
+    lateness: {
+      title: "Lateness you can explain to anyone",
+      description:
+        "Counted lateness is the time after scheduled start, minus the grace period your organization sets.",
+      points: {
+        statuses:
+          "Six clear statuses: On time, Late, Absent, Partial, Excused, Pending review",
+        noDoubleCount:
+          "Reconnects never double-count time across tabs or devices",
+        auditReason:
+          "Every correction needs a reason and lands in the audit log",
+      },
+      card: {
+        status: "Late",
+        scheduledLabel: "Scheduled start",
+        scheduledValue: "6:00 PM",
+        graceLabel: "Grace (min)",
+        graceValue: "10",
+        joinLabel: "First join",
+        joinValue: "6:15 PM",
+        resultValue: "5",
+
+        resultUnit: "counted minutes",
+        resultFormula: "Raw lateness 15 min – grace 10 min",
+      },
+    },
+
+    drive: {
+      title: "Recordings land in your Google Drive by themselves",
+      description:
+        "Connect Drive once, pick a folder, and finished meetings appear in your organization's Drive — no downloads, no re-uploading.",
+      points: {
+        organized: "Organized as Organization / Year / Month / Team / Session",
+        privateLinks: "Links stay private by default",
+        safeRetry: "Failed uploads alert an admin with a safe retry",
+      },
+      card: {
+        previewLabel: "Example session list",
+        date: "Tuesday, 10",
+        title: "Today's sessions",
+        uploaded: "Uploaded",
+        uploading: "Uploading",
+        retrying: "Retrying",
+        founder: {
+          title: "Founder standup",
+          meta: "09:00 · 4 joined",
+        },
+        design: {
+          title: "Design critique",
+          meta: "11:00 · 6 joined",
+        },
+        officeHours: {
+          title: "Backoffice office hours",
+          meta: "14:00 · 2 joined",
+        },
+        uploadState: "Uploaded to Drive automatically after each session",
+      },
+    },
+
+    access: {
+      title: "Links that open the right door, and only that door",
+      description:
+        "Every invite, guest link, and passwordless sign-in is scoped, expiring, and logged. A guest can never act as a member or student.",
+      cta: "See access links",
+      card: {
+        previewLabel: "Example link scopes",
+        privateTitle: "Private workspace link",
+        privateMeta: "Members only · sign-in required",
+        privateBadge: "Active",
+        guestTitle: "Public guest link",
+        guestMeta: "Guest · cap 20 guests · host approval",
+        guestBadge: "Host approval",
+        invitationTitle: "Member invitation",
+        invitationMeta: "Invited member · acceptance required",
+        invitationBadge: "Pending",
+        passwordlessTitle: "Passwordless link",
+        passwordlessMeta: "Single use · 15 min · bound to one user",
+        passwordlessBadge: "Expiring",
+      },
+    },
+
+    roles: {
+      title: "Everyone sees what their role allows",
+      description:
+        "Permissions are checked on the server for every request — hiding a button is never the security.",
+      items: {
+        superAdmin: {
+          name: "Super admin",
+          description:
+            "Platform-wide organizations, plans, usage, and health. Customer-content access is justified and audited.",
+        },
+        orgAdmin: {
+          name: "Organization admin",
+          description:
+            "One organization. Members, schedules, workspaces, reports, Drive, and access links.",
+        },
+        mentor: {
+          name: "Mentor",
+          description:
+            "Own schedule, sessions, and attendance. Records only where a host is permitted.",
+        },
+        student: {
+          name: "Student",
+          description:
+            "Own attendance, schedules, and authorized workspace sessions. No admin controls.",
+        },
+        guest: {
+          name: "Guest",
+          description:
+            "Only the room and window shared through a scoped guest link.",
+        },
+      },
+    },
+
+    pricing: {
+      title: "Priced per seat, billed simply",
+      description:
+        "Every plan includes the virtual office, attendance, and audit log.",
+      popularBadge: "Most popular",
+      pricePeriod: "/seat/month",
+      disclosure:
+        "Illustrative pricing from the design preview. Billing is not connected.",
+      plans: {
+        starter: {
+          name: "Starter",
+          description: "For a single club, pilot, or tiny team.",
+          price: "$0",
+          features: {
+            members: "Up to 15 members",
+            tracking: "Attendance tracking",
+            dailyReport: "Daily attendance report",
+            csv: "CSV export",
+          },
+          cta: "Start free",
+        },
+        academy: {
+          name: "Academy",
+          description: "For mentors and students in active cohorts.",
+          price: "$8",
+          features: {
+            members: "Unlimited members",
+            rooms: "Up to 25 concurrent rooms",
+            reports: "Weekly & monthly reports",
+            drive: "Google Drive recordings",
+            summaries: "Email summaries",
+          },
+          cta: "Start 14-day trial",
+        },
+        institution: {
+          name: "Institution",
+          description: "For schools and companies with compliance needs.",
+          price: "$14",
+          features: {
+            allAcademy: "Everything in Academy",
+            retention: "Custom retention policies",
+            analytics: "Advanced analytics",
+            support: "Dedicated support",
+          },
+          cta: "Talk to sales",
+        },
+      },
+    },
+
+    faq: {
+      title: "Questions teams ask before switching",
+      items: {
+        schedulePresent: {
+          question: "Does a schedule mark someone present?",
+          answer:
+            "No. Presence only comes from a verified join. A schedule alone never creates a present event.",
+        },
+        connectedWorking: {
+          question: "Is connected time the same as working time?",
+          answer:
+            "No. Connected time is server-confirmed time in the office. It is reported separately from presence, media participation, and any approved idle or break data.",
+        },
+        signIn: {
+          question: "How do people sign in?",
+          answer:
+            "Registered members sign in with their phone number and password. Invited guests use a scoped link, and passwordless links are short-lived and bound to one user.",
+        },
+        tenantIsolation: {
+          question: "Can Organization A see Organization B?",
+          answer:
+            "No. Every record is scoped to its organization, and tenant boundaries are enforced on the server for every request.",
+        },
+      },
+    },
+
+    testimonials: {
+      title: "What teams that moved to Cirvo say",
+      description:
+        "From small bootcamps to academies with hundreds of students.",
+      items: {
+        mona: {
+          quote:
+            "We stopped chasing attendance sheets. The report is ready before the session ends.",
+          name: "Mona Adel",
+          role: "Program lead, Masar Bootcamp",
+        },
+        omar: {
+          quote:
+            "Students walk into the office instead of a waiting room. Attendance finally feels like a habit, not a chase.",
+          name: "Omar Hagag",
+          role: "Operations lead, Orbit Labs",
+        },
+        laila: {
+          quote:
+            "The grace period and audit log settled every dispute before it reached my desk.",
+          name: "Laila Mansour",
+          role: "Founder, Qimma Tech",
+        },
+      },
+    },
+
+    learnMore: {
+      title: "Learn more about Cirvo",
+      cards: {
+        features: {
+          title: "All features",
+          description:
+            "Schedules, attendance, reports, recordings, and audit history.",
+          action: "See features",
+        },
+        security: {
+          title: "Security & privacy",
+          description:
+            "Permissions, tenant separation, encrypted Google credentials, and audit logs.",
+          action: "How we protect your data",
+        },
+        help: {
+          title: "Help center",
+          description: "Guides for admins, mentors, and students.",
+          action: "Open the help center",
+        },
+      },
+    },
+
+    cta: {
+      title: "Open your office before tomorrow's first session",
+      description: "14 days free. No card. Cancel when the trial ends.",
+      primary: "Create account",
+      secondary: "Compare plans",
+    },
+
+    footer: {
+      tagline: "The virtual office with attendance you can defend.",
+      productTitle: "Product",
+      companyTitle: "Company",
+      trustTitle: "Trust",
+      links: {
+        features: "Features",
+        pricing: "Pricing",
+        drive: "Google Drive recordings",
+        about: "About",
+        contact: "Contact",
+        help: "Help",
+        security: "Security",
+        accessLinks: "Access links",
+        roles: "Roles & permissions",
+      },
+      rights: "© Cirvo. All rights reserved.",
+    },
+  },
+
+  marketingFeatures: {
+    hero: {
+      eyebrow: "Feature",
+      title: "Everything your team needs to work together, in one place",
+      description:
+        "A virtual office you move around in, attendance that counts itself, and recordings saved to Drive without anyone remembering.",
+      imageAlt:
+        "Isometric illustration of the Cirvo virtual office with rooms, desks, a lounge, and team avatars",
+    },
+
+    loadingLabel: "Loading the Cirvo features page",
+
+    sixParts: {
+      title: "Six parts that work together",
+      description:
+        "Each part feeds the next, so attendance and reports come from what really happened.",
+
+      virtualOffice: {
+        title: "Virtual office",
+        description:
+          "Rooms, desks and a lounge. Walk up to someone and audio and video start on their own; private rooms stay locked.",
+        rooms: {
+          lobby: "Lobby",
+          public: "Public",
+          mentorRoom: "Mentor Room A",
+          private: "Private",
+          mentor: "Yusuf, mentor",
+          student: "Nour, student",
+          lounge: "Lounge",
+          proximityAudio: "Proximity audio",
+          focusRoom: "Focus room",
+          quiet: "Quiet",
+        },
+        onlineSummary: "14 online now, 2 talking in the Lobby",
+        demoCta: "Walk around the demo",
+        avatarsLabel: "Members active in the office",
+      },
+
+      attendance: {
+        title: "Smart attendance",
+        description: "Every event becomes one clear status.",
+        events: {
+          joined: "Joined",
+          heartbeat: "Heartbeat confirmed",
+          disconnected: "Disconnected",
+          reconnected: "Reconnected, not double counted",
+        },
+        status: "On Time",
+      },
+
+      reports: {
+        title: "Reports",
+        description: "Daily, weekly and monthly, exportable to CSV.",
+        value: "93%",
+        delta: "15%",
+        caption: "Punctuality, last 8 weeks",
+        chartLabel:
+          "Punctuality trend over the last 8 weeks, rising to 93 percent",
+      },
+
+      schedules: {
+        title: "Schedules",
+        description: "Days, hours, time zone and grace period.",
+        chartLabel: "Weekly schedule hours across seven days",
+      },
+
+      recordings: {
+        title: "Recordings to Drive",
+        description: "Uploads to your folder, with retries.",
+        items: {
+          standup: "Frontend standup",
+          critique: "Design critique",
+        },
+        status: {
+          uploaded: "Uploaded",
+          uploading: "Uploading",
+        },
+        uploadLabel: "Upload progress for Design critique",
+      },
+
+      accessLinks: {
+        title: "Access links",
+        description: "The right door, and only that door.",
+        rows: {
+          private: {
+            label: "Private",
+            meta: "sign-in required",
+          },
+          guest: {
+            label: "Guest",
+            meta: "expires Dec 8",
+          },
+          passwordless: {
+            label: "Passwordless",
+            meta: "single use",
+          },
+        },
+      },
+    },
+
+    details: {
+      title: "The details that make a difference",
+      description:
+        "Small things that make the numbers in your reports worth trusting.",
+      usualTitle: "The usual attendance sheet",
+      cirvoTitle: "With Cirvo",
+      usual: {
+        reconnects: {
+          label: "Reconnects",
+          description:
+            "Two tabs or a dropped connection get counted twice.",
+        },
+        verification: {
+          label: "Verification window",
+          description:
+            "Marked absent at 6:01 PM, before anyone had a chance to join.",
+        },
+        corrections: {
+          label: "Corrections",
+          description: "Cells edited quietly, with no record of who or why.",
+        },
+        measured: {
+          label: "What gets measured",
+          description: 'One number labelled "hours worked".',
+        },
+      },
+      cirvo: {
+        reconnects:
+          "Counted once across tabs and devices, with disconnected time kept separate.",
+        verification:
+          "Absent only after the session and its verification window end.",
+        corrections:
+          "Every change needs a reason and lands in the audit log with the actor and time.",
+        measured:
+          "Connected time, idle time and audio/video participation, each shown honestly on its own.",
+      },
+    },
+  },
 } as const;
 
 export default en;
