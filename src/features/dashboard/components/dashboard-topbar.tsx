@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, LogIn, Moon, Search, Sun } from "lucide-react";
+import { Bell, LogIn, Search } from "lucide-react";
 import Link from "next/link";
 import {
   Suspense,
@@ -14,6 +14,7 @@ import {
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { Input } from "@/components/ui/input";
+import { ThemeToggleButton } from "@/components/shared/theme-toggle-button";
 import {
   getDashboardTopbarSessionStatus,
   getDashboardTopbarUnreadNotifications,
@@ -22,7 +23,6 @@ import { PERMISSIONS, ROLES, type Role } from "@/lib/authorization/permissions";
 import { PATHS } from "@/lib/paths";
 import { cn } from "@/lib/utils";
 import { usePermissions } from "@/hooks/use-permissions";
-import { useTheme } from "@/providers/theme-provider";
 import { useAppSelector } from "@/stores/hooks";
 
 export type DashboardTopbarVariant = "admin" | "member";
@@ -35,21 +35,10 @@ export interface DashboardTopbarSessionStatus {
 }
 
 export interface DashboardTopbarProps {
-  /**
-   * Layout variant. Defaults to "admin" for administrator roles and to
-   * "member" for every other role.
-   */
   variant?: DashboardTopbarVariant;
-  /** Overrides the default page title for the resolved variant. */
   title?: string;
-  /** Overrides the default subtitle for the resolved variant. */
   subtitle?: string;
-  /**
-   * Session indicator shown on the member variant.
-   * Defaults to the role's demonstration value; pass `null` to hide it.
-   */
   sessionStatus?: DashboardTopbarSessionStatus | null;
-  /** Unread notifications used for the bell indicator. */
   unreadNotifications?: number;
   className?: string;
 }
@@ -115,7 +104,6 @@ export function DashboardTopbar({
   );
 
   const { hasPermission } = usePermissions();
-  const { isDarkMode, toggleTheme } = useTheme();
 
   const [areNotificationsRead, setAreNotificationsRead] = useState(false);
 
@@ -183,17 +171,7 @@ export function DashboardTopbar({
 
           {canEnterOffice && <TopbarEnterOfficeLink />}
 
-          <TopbarIconButton
-            label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
-            pressed={isDarkMode}
-            onClick={toggleTheme}
-          >
-            {isDarkMode ? (
-              <Sun aria-hidden="true" className="size-4.5" />
-            ) : (
-              <Moon aria-hidden="true" className="size-4.5" />
-            )}
-          </TopbarIconButton>
+          <ThemeToggleButton />
 
           <TopbarIconButton
             label="Notifications"

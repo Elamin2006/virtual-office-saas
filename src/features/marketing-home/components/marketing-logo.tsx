@@ -30,7 +30,7 @@ export function MarketingLogo({ className, onClick }: MarketingLogoProps) {
         className="size-7 shrink-0 object-contain"
       />
 
-      <span className="text-xl font-bold lowercase tracking-tight text-slate-950">
+      <span className="text-xl font-bold lowercase tracking-tight text-foreground">
         cirvo
       </span>
     </Link>
