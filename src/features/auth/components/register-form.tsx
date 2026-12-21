@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation } from "@tanstack/react-query";
 import {
   Building2,
   ChevronDown,
@@ -11,22 +12,42 @@ import {
   UsersRound,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { PATHS } from "@/lib/paths";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { registerCompany } from "@/features/auth/action/auth-actions";
+import { COUNTRIES } from "@/features/auth/data/login-mock";
+import { toE164 } from "@/features/auth/lib/phone";
 import { PasswordField } from "@/features/auth/components/password-field";
 import {
   createRegisterSchema,
   type RegisterFormValues,
 } from "@/features/auth/schemas/register.schema";
+import type { StudentCountRange } from "@/features/auth/types/auth";
 import { useTranslation } from "@/i18n/use-translation";
+import { getFirstFieldError, isApiError } from "@/lib/api/errors";
+
+const FORM_FIELD_BY_API_FIELD: Record<string, keyof RegisterFormValues> = {
+  company_name: "companyName",
+  name: "fullName",
+  phone: "phoneNumber",
+  password: "password",
+  password_confirmation: "confirmPassword",
+  student_count: "studentCount",
+  terms: "acceptTerms",
+};
+
+function getCountryIdForDialCode(dialCode: string): string | undefined {
+  return COUNTRIES.find((country) => country.dialCode === dialCode)?.id;
+}
 
 export function RegisterForm() {
-  const { t, language } = useTranslation();
+  const { t, language, translateError } = useTranslation();
+  const [formError, setFormError] = useState<string | null>(null);
 
   const schema = useMemo(() => createRegisterSchema(t), [t]);
 
@@ -51,11 +72,75 @@ export function RegisterForm() {
     clearErrors();
   }, [language, clearErrors]);
 
-  function onSubmit(values: RegisterFormValues) {
-    console.info("Registration form submitted:", values);
+  const registerMutation = useMutation({
+    mutationFn: registerCompany,
+    onSuccess: () => {
+      setFormError(null);
+    },
+    onError: (error) => {
+      if (!isApiError(error)) {
+        setFormError(t("networkError"));
+        return;
+      }
+
+      let hasFieldError = false;
+
+      for (const [apiField, formField] of Object.entries(
+        FORM_FIELD_BY_API_FIELD,
+      )) {
+        const message = getFirstFieldError(error, apiField);
+
+        if (!message) {
+          continue;
+        }
+
+        hasFieldError = true;
+
+        if (formField === "acceptTerms") {
+          form.setError("acceptTerms", {
+            type: "server",
+            message: translateError(message),
+          });
+        } else {
+          form.setError(formField, {
+            type: "server",
+            message: translateError(message),
+          });
+        }
+      }
+
+      if (!hasFieldError) {
+        setFormError(
+          error.status === 429
+            ? t("tooManyRequests")
+            : translateError(error.message) || t("genericError"),
+        );
+      }
+    },
+  });
+
+  async function onSubmit(values: RegisterFormValues) {
+    setFormError(null);
+    form.clearErrors();
+
+    const country = getCountryIdForDialCode(values.phoneCountryCode);
+
+    await registerMutation
+      .mutateAsync({
+        company_name: values.companyName.trim(),
+        name: values.fullName.trim(),
+        phone: toE164(values.phoneCountryCode, values.phoneNumber),
+        ...(country ? { country } : {}),
+        password: values.password,
+        password_confirmation: values.confirmPassword,
+        student_count: values.studentCount as StudentCountRange,
+        terms: values.acceptTerms,
+      })
+      .catch(() => undefined);
   }
 
   const { errors } = form.formState;
+  const isSubmitting = registerMutation.isPending;
 
   return (
     <form
@@ -63,7 +148,7 @@ export function RegisterForm() {
       onSubmit={form.handleSubmit(onSubmit)}
       className="flex h-full min-h-0 flex-col gap-[clamp(0.35rem,1dvh,0.75rem)]"
     >
-      {form.formState.isSubmitSuccessful && (
+      {registerMutation.isSuccess && (
         <div
           role="status"
           className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-2.5 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300"
@@ -71,9 +156,11 @@ export function RegisterForm() {
           <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
 
           <div>
-            <p className="text-xs font-semibold">{t("register.title")}</p>
+            <p className="text-xs font-semibold">
+              {t("registrationSuccessTitle")}
+            </p>
             <p className="mt-0.5 text-xs leading-4">
-              {t("register.description")}
+              {t("registrationSuccessDescription")}
             </p>
           </div>
         </div>
@@ -211,11 +298,11 @@ export function RegisterForm() {
               <option value="21-50">
                 {t("register.options.studentCount.21-50")}
               </option>
-              <option value="51-100">
-                {t("register.options.studentCount.51-100")}
+              <option value="51-200">
+                {t("register.options.studentCount.51-200")}
               </option>
-              <option value="100+">
-                {t("register.options.studentCount.100+")}
+              <option value="201+">
+                {t("register.options.studentCount.201+")}
               </option>
             </select>
 
@@ -254,13 +341,23 @@ export function RegisterForm() {
         <FieldError>{errors.acceptTerms?.message}</FieldError>
       </Field>
 
+      {formError && (
+        <p
+          role="alert"
+          className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs leading-5 text-destructive"
+        >
+          {formError}
+        </p>
+      )}
+
       <Button
         type="submit"
         size="56"
-        disabled={form.formState.isSubmitting}
+        disabled={isSubmitting}
+        aria-busy={isSubmitting}
         className="mt-5 h-[clamp(2.5rem,5dvh,3rem)]! w-full! max-w-none! shrink-0"
       >
-        {form.formState.isSubmitting
+        {isSubmitting
           ? t("register.actions.submitting")
           : t("register.actions.submit")}
       </Button>

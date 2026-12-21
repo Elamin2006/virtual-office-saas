@@ -1,30 +1,12 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
-export interface AuthUser {
-  id: string;
-  name: string;
-  email: string;
-}
+import type { AuthUser } from "@/features/auth/types/auth";
+
+export type { AuthUser };
 
 interface AuthState {
   user: AuthUser | null;
   isAuthenticated: boolean;
-}
-
-export const AUTH_STORAGE_KEY = "cirvo.mock-auth";
-
-export function isAuthUser(value: unknown): value is AuthUser {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-
-  const user = value as Record<string, unknown>;
-
-  return (
-    typeof user.id === "string" &&
-    typeof user.name === "string" &&
-    typeof user.email === "string"
-  );
 }
 
 const initialState: AuthState = {
@@ -41,11 +23,6 @@ const authSlice = createSlice({
       state.isAuthenticated = true;
     },
 
-    restoreAuthUser(state, action: PayloadAction<AuthUser | null>) {
-      state.user = action.payload;
-      state.isAuthenticated = action.payload !== null;
-    },
-
     logout(state) {
       state.user = null;
       state.isAuthenticated = false;
@@ -53,6 +30,6 @@ const authSlice = createSlice({
   },
 });
 
-export const { loginSuccess, restoreAuthUser, logout } = authSlice.actions;
+export const { loginSuccess, logout } = authSlice.actions;
 
 export default authSlice.reducer;

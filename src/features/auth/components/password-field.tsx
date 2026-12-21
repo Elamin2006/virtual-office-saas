@@ -8,7 +8,6 @@ import type { ReactNode } from "react";
 
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { PasswordInput } from "@/features/auth/components/password-input";
-import type { TranslationKey } from "@/i18n/translations";
 import { useTranslation } from "@/i18n/use-translation";
 
 interface PasswordFieldProps<T extends FieldValues> {
@@ -36,7 +35,7 @@ export function PasswordField<T extends FieldValues>({
   inputClassName,
   leadingIcon,
 }: PasswordFieldProps<T>) {
-  const { t } = useTranslation();
+  const { translateError: translateErrorMessage } = useTranslation();
 
   return (
     <Controller
@@ -70,7 +69,7 @@ export function PasswordField<T extends FieldValues>({
           <FieldError>
             {fieldState.error?.message &&
               (translateError
-                ? t(fieldState.error.message as TranslationKey)
+                ? translateErrorMessage(fieldState.error.message)
                 : fieldState.error.message)}
           </FieldError>
         </Field>

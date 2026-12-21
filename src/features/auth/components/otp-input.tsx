@@ -127,7 +127,7 @@ export function OtpInput({
       dir="ltr"
       role="group"
       aria-label={label}
-      className="flex justify-end gap-3 sm:gap-5"
+      className="flex justify-end gap-1.5 sm:gap-3"
     >
       {Array.from({ length }, (_, index) => {
         const digit = value[index] ?? "";
@@ -163,7 +163,7 @@ export function OtpInput({
             onFocus={(event) => event.currentTarget.select()}
             onBlur={onBlur}
             className={cn(
-              "h-14 w-14 rounded-lg border bg-form-input-bg text-center text-2xl font-bold text-foreground outline-none transition-colors sm:h-15 sm:w-16",
+              "h-12 w-10 rounded-lg border bg-form-input-bg text-center text-2xl font-bold text-foreground outline-none transition-colors sm:h-14 sm:w-14 lg:h-15 lg:w-16",
               stateClassName,
               disabled && "cursor-not-allowed opacity-50",
             )}

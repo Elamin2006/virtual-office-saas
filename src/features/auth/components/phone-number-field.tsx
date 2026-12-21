@@ -11,19 +11,21 @@ import {
 import { CountryFlag } from "@/features/auth/components/country-flag";
 import { COUNTRIES } from "@/features/auth/data/login-mock";
 import type { LoginFormValues } from "@/features/auth/schemas/login.schema";
-import type { TranslationKey } from "@/i18n/translations";
+import type { PhoneFormValues } from "@/features/auth/schemas/phone.schema";
 import { useTranslation } from "@/i18n/use-translation";
 
 interface PhoneNumberFieldProps {
-  control: Control<LoginFormValues>;
+  control: Control<PhoneFormValues> | Control<LoginFormValues>;
 }
 
 export function PhoneNumberField({ control }: PhoneNumberFieldProps) {
-  const { t } = useTranslation();
+  const { t, translateError } = useTranslation();
+  // The phone fields are shared by the login and password-reset forms.
+  const phoneControl = control as Control<PhoneFormValues>;
 
   return (
     <Controller
-      control={control}
+      control={phoneControl}
       name="phone"
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid}>
@@ -31,13 +33,17 @@ export function PhoneNumberField({ control }: PhoneNumberFieldProps) {
 
           <div dir="ltr" className="flex gap-2">
             <Controller
-              control={control}
+              control={phoneControl}
               name="countryCode"
               render={({ field: countryField }) => {
                 const selected =
                   COUNTRIES.find(
                     (country) => country.id === countryField.value,
                   ) ?? COUNTRIES[0];
+
+                if (!selected) {
+                  return null;
+                }
 
                 return (
                   <Select
@@ -92,7 +98,7 @@ export function PhoneNumberField({ control }: PhoneNumberFieldProps) {
 
           <FieldError>
             {fieldState.error?.message &&
-              t(fieldState.error.message as TranslationKey)}
+              translateError(fieldState.error.message)}
           </FieldError>
         </Field>
       )}

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { normalizePhoneDigits } from "@/features/auth/lib/phone";
 import type { TranslationKey } from "@/i18n/translations";
 
 type Translate = (key: TranslationKey) => string;
@@ -26,7 +27,12 @@ export function createRegisterSchema(t: Translate) {
         .string()
         .trim()
         .min(1, t("register.validation.phoneRequired"))
-        .regex(/^\d[\d\s-]{5,14}$/, t("register.validation.invalidPhone")),
+        .transform(normalizePhoneDigits)
+        .pipe(
+          z
+            .string()
+            .regex(/^\d{7,11}$/, t("register.validation.invalidPhone")),
+        ),
 
       password: z
         .string()
@@ -37,7 +43,7 @@ export function createRegisterSchema(t: Translate) {
         .string()
         .min(1, t("register.validation.confirmPasswordRequired")),
 
-      studentCount: z.enum(["1-20", "21-50", "51-100", "100+"], {
+      studentCount: z.enum(["1-20", "21-50", "51-200", "201+"], {
         error: t("register.validation.studentCountRequired"),
       }),
 
