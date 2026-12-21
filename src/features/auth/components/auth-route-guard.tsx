@@ -3,10 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 
-import { useAppHydration } from "@/providers/use-app-hydration";
-import { PATHS } from "@/lib/paths";
 import { AuthRouteSkeleton } from "@/features/auth/components/auth-route-skeleton";
-import { useAppSelector } from "@/stores/hooks";
+import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
+import { getSafeNextPath } from "@/features/auth/lib/redirect";
 
 interface AuthRouteGuardProps {
   children: ReactNode;
@@ -14,17 +13,21 @@ interface AuthRouteGuardProps {
 
 export function AuthRouteGuard({ children }: AuthRouteGuardProps) {
   const router = useRouter();
-  const isHydrated = useAppHydration();
 
-  const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
+  const { data: user, isPending } = useAuthSession();
+  const isAuthenticated = Boolean(user);
 
   useEffect(() => {
-    if (isHydrated && isAuthenticated) {
-      router.replace(PATHS.dashboard);
-    }
-  }, [isAuthenticated, isHydrated, router]);
+    if (!isPending && isAuthenticated) {
+      const nextPath = getSafeNextPath(
+        new URLSearchParams(window.location.search).get("next"),
+      );
 
-  if (!isHydrated || isAuthenticated) {
+      router.replace(nextPath);
+    }
+  }, [isAuthenticated, isPending, router]);
+
+  if (isPending || isAuthenticated) {
     return <AuthRouteSkeleton />;
   }
 

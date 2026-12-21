@@ -1,5 +1,6 @@
 "use client";
 
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ChevronsUpDown, LogOut, PanelLeft, X } from "lucide-react";
 
 import Image from "next/image";
@@ -32,9 +33,14 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
+import { logout as logoutRequest } from "@/features/auth/action/auth-actions";
+import { authQueryKeys } from "@/features/auth/hooks/use-auth-session";
 import { useAppDispatch, useAppSelector } from "@/stores/hooks";
 import { logout } from "@/stores/slices/auth-slice";
-import { clearAuthorizationSession } from "@/stores/slices/authorization-slice";
+import {
+  clearAuthorizationSession,
+  clearDemoAuthorizationSession,
+} from "@/stores/slices/authorization-slice";
 
 import { PATHS } from "@/lib/paths";
 import { cn } from "@/lib/utils";
@@ -75,6 +81,16 @@ export function DashboardSidebar({ className }: DashboardSidebarProps) {
 
   const user = authUser ?? authorizationUser ?? null;
 
+  const authorizationSource = useAppSelector(
+    (state) => state.authorization.source,
+  );
+
+  const queryClient = useQueryClient();
+
+  const logoutMutation = useMutation({
+    mutationFn: logoutRequest,
+  });
+
   const displayName = user?.name?.trim() || "Cirvo member";
 
   const initials = getInitials(displayName);
@@ -82,11 +98,25 @@ export function DashboardSidebar({ className }: DashboardSidebarProps) {
   function handleLogout() {
     setIsMobileOpen(false);
 
-    dispatch(logout());
+    if (authorizationSource === "demo") {
+      dispatch(clearDemoAuthorizationSession());
+      router.replace(PATHS.authorizationDemo);
+      return;
+    }
 
-    dispatch(clearAuthorizationSession());
+    if (logoutMutation.isPending) {
+      return;
+    }
 
-    router.replace(PATHS.authorizationDemo);
+    logoutMutation.mutate(undefined, {
+      onSettled: () => {
+        queryClient.setQueryData(authQueryKeys.me, null);
+        queryClient.removeQueries({ queryKey: authQueryKeys.sessions });
+        dispatch(logout());
+        dispatch(clearAuthorizationSession());
+        router.replace(PATHS.login);
+      },
+    });
   }
 
   function closeMobileSidebar() {

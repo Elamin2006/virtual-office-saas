@@ -1,6 +1,7 @@
 const ar = {
   brand: "Cirvo",
   login: "تسجيل الدخول",
+  loginSubmitting: "جارٍ تسجيل الدخول…",
   logout: "تسجيل الخروج",
   email: "البريد الإلكتروني",
   password: "كلمة المرور",
@@ -29,7 +30,7 @@ const ar = {
   comingSoon: "هذا القسم جاهز للتطوير لاحقاً.",
   forgotPasswordTitle: "إعادة تعيين كلمة المرور",
   forgotPasswordDescription:
-    "ستتوفر استعادة كلمة المرور عند ربط نظام المصادقة.",
+    "أدخل رقم هاتفك وسنرسل إليك رمزاً مكوناً من 6 أرقام لإعادة تعيين كلمة المرور.",
   backToDashboard: "العودة إلى لوحة التحكم",
   backToLogin: "العودة إلى تسجيل الدخول",
   notFoundTitle: "الصفحة غير موجودة",
@@ -58,20 +59,41 @@ const ar = {
   invalidPhoneNumber: "يرجى إدخال رقم هاتف صحيح.",
   codeRequestMock: "عرض تجريبي: تم إرسال طلب رمز التحقق بنجاح.",
 
+  // Login two-step verification
+  loginOtpTitle: "التحقق بخطوتين",
+  loginOtpDescription: "أدخل الرمز المكون من 6 أرقام الذي أرسلناه إلى {phone}.",
+  loginOtpVerify: "تحقق من الرمز",
+  loginOtpVerifying: "جارٍ التحقق…",
+  resendSent: "تم إرسال رمز جديد.",
+  sendingCode: "جارٍ الإرسال…",
+  networkError: "تعذر الوصول إلى الخادم. تحقق من اتصالك وحاول مرة أخرى.",
+  genericError: "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+  tooManyRequests: "محاولات كثيرة جداً. يرجى الانتظار والمحاولة مرة أخرى.",
+  registrationSuccessTitle: "تم إنشاء حساب الشركة",
+  registrationSuccessDescription:
+    "حساب مؤسستك في انتظار الموافقة. يمكنك تسجيل الدخول بعد الموافقة عليه.",
+  resetCodeSent:
+    "إذا كان رقم الهاتف مرتبطاً بحساب، فقد أرسلنا رمزاً مكوناً من 6 أرقام.",
+  resetSessionExpired: "ابدأ إعادة تعيين كلمة المرور مرة أخرى للمتابعة.",
+
   // Verify OTP / reset password
   changeNumber: "تغيير الرقم",
   verifyOtpDescription:
-    "أدخل رقم الهاتف المسجل في حسابك. سنرسل إليك رمزاً مكوناً من 4 أرقام.",
+    "أدخل الرمز المكون من 6 أرقام الذي أرسلناه إلى هاتفك، ثم اختر كلمة مرور جديدة.",
   verificationCode: "رمز التحقق",
   newPassword: "كلمة المرور الجديدة",
   newPasswordPlaceholder: "8 أحرف على الأقل",
+  confirmNewPassword: "تأكيد كلمة المرور الجديدة",
+  confirmNewPasswordPlaceholder: "أعد إدخال كلمة المرور الجديدة",
   verify: "تحقق",
   verifying: "جارٍ التحقق…",
   resendPrompt: "لم تستلمه؟",
   resendIn: "إعادة الإرسال خلال {seconds} ثانية",
   resendAction: "إعادة الإرسال",
-  invalidOtp: "أدخل رمز التحقق المكون من 4 أرقام.",
+  invalidOtp: "أدخل رمز التحقق المكون من 6 أرقام.",
   invalidNewPassword: "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
+  confirmNewPasswordRequired: "يرجى تأكيد كلمة المرور الجديدة.",
+  invalidConfirmPassword: "كلمتا المرور غير متطابقتين.",
   verifyOtpMockNotice:
     "عرض تجريبي: تم التحقق من الرمز. إعادة تعيين كلمة المرور غير متصلة بعد.",
 
@@ -106,8 +128,8 @@ const ar = {
       studentCount: {
         "1-20": "من 1 إلى 20 طالباً",
         "21-50": "من 21 إلى 50 طالباً",
-        "51-100": "من 51 إلى 100 طالب",
-        "100+": "أكثر من 100 طالب",
+        "51-200": "من 51 إلى 200 طالب",
+        "201+": "أكثر من 200 طالب",
       },
     },
 

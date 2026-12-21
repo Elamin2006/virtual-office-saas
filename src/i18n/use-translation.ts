@@ -36,9 +36,16 @@ export function useTranslation() {
     dispatch(setLanguage(nextLanguage));
   }
 
+  function translateError(message: string): string {
+    const translated = resolveTranslation(language, message as TranslationKey);
+
+    return translated === message ? message : translated;
+  }
+
   return {
     t,
     language,
     changeLanguage,
+    translateError,
   };
 }

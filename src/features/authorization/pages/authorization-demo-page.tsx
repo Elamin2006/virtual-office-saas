@@ -19,8 +19,7 @@ import {
   type Role,
 } from "@/lib/authorization/permissions";
 import { useAppDispatch } from "@/stores/hooks";
-import { loginSuccess } from "@/stores/slices/auth-slice";
-import { setAuthorizationSession } from "@/stores/slices/authorization-slice";
+import { setDemoAuthorizationSession } from "@/stores/slices/authorization-slice";
 
 interface DemoRole {
   role: Role;
@@ -92,8 +91,9 @@ export default function AuthorizationDemoPage() {
           },
     };
 
-    dispatch(loginSuccess(user));
-    dispatch(setAuthorizationSession(session));
+    // Demo access is isolated from real authentication: it never marks the
+    // real auth slice as authenticated or writes to the sessions API.
+    dispatch(setDemoAuthorizationSession(session));
 
     router.replace(PATHS.dashboard);
   }

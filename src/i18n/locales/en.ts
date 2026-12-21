@@ -1,6 +1,7 @@
 const en = {
   brand: "Cirvo",
   login: "Sign in",
+  loginSubmitting: "Signing in…",
   logout: "Sign out",
   email: "Email address",
   password: "Password",
@@ -29,7 +30,7 @@ const en = {
   comingSoon: "This section is ready for future development.",
   forgotPasswordTitle: "Reset your password",
   forgotPasswordDescription:
-    "Password recovery will be available when authentication is connected.",
+    "Enter your phone number and we'll send you a 6-digit code to reset your password.",
   backToDashboard: "Back to dashboard",
   backToLogin: "Back to sign in",
   notFoundTitle: "Page not found",
@@ -59,20 +60,43 @@ const en = {
   codeRequestMock:
     "Demo: your verification code request was submitted successfully.",
 
+  // Login two-step verification
+  loginOtpTitle: "Two-step verification",
+  loginOtpDescription: "Enter the 6-digit code we sent to {phone}.",
+  loginOtpVerify: "Verify code",
+  loginOtpVerifying: "Verifying…",
+  resendSent: "A new code was sent.",
+  sendingCode: "Sending…",
+  networkError:
+    "Unable to reach the server. Check your connection and try again.",
+  genericError: "Something went wrong. Please try again.",
+  tooManyRequests: "Too many attempts. Please wait and try again.",
+  registrationSuccessTitle: "Company account created",
+  registrationSuccessDescription:
+    "Your organization is pending approval. You can sign in once it is approved.",
+  resetCodeSent:
+    "If the phone number matches an account, we sent a 6-digit code.",
+  resetSessionExpired:
+    "Start the password reset again to continue.",
+
   // Verify OTP / reset password
   changeNumber: "Change number",
   verifyOtpDescription:
-    "Enter the phone number on your account. We'll text you a 4-digit code.",
+    "Enter the 6-digit code we sent to your phone, then choose a new password.",
   verificationCode: "Verification code",
   newPassword: "New password",
   newPasswordPlaceholder: "At least 8 characters",
+  confirmNewPassword: "Confirm new password",
+  confirmNewPasswordPlaceholder: "Re-enter your new password",
   verify: "Verify",
   verifying: "Verifying…",
   resendPrompt: "Didn't get it?",
   resendIn: "Resend in {seconds}s",
   resendAction: "Resend",
-  invalidOtp: "Enter the 4-digit code.",
+  invalidOtp: "Enter the 6-digit code.",
   invalidNewPassword: "Password must contain at least 8 characters.",
+  confirmNewPasswordRequired: "Confirm your new password.",
+  invalidConfirmPassword: "Passwords do not match.",
   verifyOtpMockNotice:
     "Demo: the code was verified. Password reset is not connected yet.",
 
@@ -108,8 +132,8 @@ const en = {
       studentCount: {
         "1-20": "1–20 students",
         "21-50": "21–50 students",
-        "51-100": "51–100 students",
-        "100+": "More than 100 students",
+        "51-200": "51–200 students",
+        "201+": "More than 200 students",
       },
     },
 

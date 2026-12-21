@@ -154,8 +154,16 @@ const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
 };
 
 
-export function getMockPermissionsForRole(role: Role): Permission[] {
+export function getPermissionsForRole(role: Role): Permission[] {
   return [...ROLE_PERMISSIONS[role]];
+}
+
+/**
+ * Kept for the isolated authorization demo, which still uses the local mock
+ * session. Real authentication maps its role through getPermissionsForRole.
+ */
+export function getMockPermissionsForRole(role: Role): Permission[] {
+  return getPermissionsForRole(role);
 }
 
 export function isRole(value: unknown): value is Role {

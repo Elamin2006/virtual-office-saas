@@ -1,22 +1,21 @@
 "use client";
 
+import {
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
 import { Provider } from "react-redux";
 
+import { AuthSessionSync } from "@/features/auth/components/auth-session-sync";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { useAppSelector } from "@/stores/hooks";
 import { makeStore, type AppStore } from "@/stores/store";
 
 import {
-  AUTH_STORAGE_KEY,
-  isAuthUser,
-  restoreAuthUser,
-} from "@/stores/slices/auth-slice";
-
-import {
   AUTHORIZATION_STORAGE_KEY,
   isAuthorizationSession,
-  restoreAuthorizationSession,
+  restoreDemoAuthorizationSession,
 } from "@/stores/slices/authorization-slice";
 
 import {
@@ -26,6 +25,9 @@ import {
 } from "@/stores/slices/preferences-slice";
 
 import { markHydrated } from "@/stores/slices/hydration-slice";
+
+const LEGACY_AUTH_STORAGE_KEY = "cirvo.mock-auth";
+const LEGACY_AUTHORIZATION_STORAGE_KEY = "cirvo.mock-authorization";
 
 interface AppProvidersProps {
   children: ReactNode;
@@ -60,17 +62,21 @@ function readStoredLanguage(): "en" | "ar" {
 
 function StoreHydration({ store }: { store: AppStore }) {
   useEffect(() => {
-    const authUser = readStoredValue(AUTH_STORAGE_KEY, isAuthUser);
-
-    const authorizationSession = readStoredValue(
+    const demoAuthorizationSession = readStoredValue(
       AUTHORIZATION_STORAGE_KEY,
       isAuthorizationSession,
     );
 
     const language = readStoredLanguage();
 
-    store.dispatch(restoreAuthUser(authUser));
-    store.dispatch(restoreAuthorizationSession(authorizationSession));
+    try {
+      localStorage.removeItem(LEGACY_AUTH_STORAGE_KEY);
+      localStorage.removeItem(LEGACY_AUTHORIZATION_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors when localStorage is unavailable.
+    }
+
+    store.dispatch(restoreDemoAuthorizationSession(demoAuthorizationSession));
     store.dispatch(restoreLanguage(language));
     store.dispatch(markHydrated());
   }, [store]);
@@ -92,10 +98,12 @@ function LanguageSync() {
 function StatePersistence() {
   const isHydrated = useAppSelector((state) => state.hydration.isHydrated);
 
-  const authUser = useAppSelector((state) => state.auth.user);
-
   const authorizationSession = useAppSelector(
     (state) => state.authorization.session,
+  );
+
+  const authorizationSource = useAppSelector(
+    (state) => state.authorization.source,
   );
 
   const language = useAppSelector((state) => state.preferences.language);
@@ -104,13 +112,11 @@ function StatePersistence() {
     if (!isHydrated) return;
 
     try {
-      if (authUser) {
-        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authUser));
-      } else {
-        localStorage.removeItem(AUTH_STORAGE_KEY);
-      }
+      localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
 
-      if (authorizationSession) {
+      // Only the isolated authorization demo is persisted. Real session state
+      // comes from the server and is never written to browser storage.
+      if (authorizationSource === "demo" && authorizationSession) {
         localStorage.setItem(
           AUTHORIZATION_STORAGE_KEY,
           JSON.stringify(authorizationSession),
@@ -118,27 +124,47 @@ function StatePersistence() {
       } else {
         localStorage.removeItem(AUTHORIZATION_STORAGE_KEY);
       }
-
-      localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
     } catch {
       // Ignore storage errors when localStorage is unavailable.
     }
-  }, [isHydrated, authUser, authorizationSession, language]);
+  }, [
+    authorizationSession,
+    authorizationSource,
+    isHydrated,
+    language,
+  ]);
 
   return null;
 }
 
 export function AppProviders({ children }: AppProvidersProps) {
   const [store] = useState(makeStore);
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            retry: false,
+            staleTime: 30_000,
+          },
+          mutations: {
+            retry: false,
+          },
+        },
+      }),
+  );
 
   return (
     <ThemeProvider>
-      <Provider store={store}>
-        <StoreHydration store={store} />
-        <LanguageSync />
-        <StatePersistence />
-        {children}
-      </Provider>
+      <QueryClientProvider client={queryClient}>
+        <Provider store={store}>
+          <StoreHydration store={store} />
+          <LanguageSync />
+          <StatePersistence />
+          <AuthSessionSync />
+          {children}
+        </Provider>
+      </QueryClientProvider>
     </ThemeProvider>
   );
 }

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 
+import { AccountSessionsPage } from "@/features/account-sessions/pages/account-sessions-page";
 import { AccessLinksPage } from "@/features/access-links/pages/access-links-page";
 import { AttendancePage } from "@/features/attendance/pages/attendance-page";
 import { StudentAttendancePage } from "@/features/attendance/pages/student-attendance-page";
@@ -99,6 +100,10 @@ const DASHBOARD_SECTIONS = {
     title: "Preferences",
     permission: PERMISSIONS.DASHBOARD_VIEW,
   },
+  "account-sessions": {
+    title: "Active sessions",
+    permission: PERMISSIONS.DASHBOARD_VIEW,
+  },
   settings: {
     title: "Settings",
     permission: PERMISSIONS.POLICIES_MANAGE,
@@ -161,6 +166,8 @@ export default async function DashboardPage({ params }: DashboardPageProps) {
       <AuditLogPage />
     ) : sectionKey === "plan-billing" ? (
       <PlanBillingPage />
+    ) : sectionKey === "account-sessions" ? (
+      <AccountSessionsPage />
     ) : sectionKey === "sessions" ? (
       <SessionsPage />
     ) : undefined;

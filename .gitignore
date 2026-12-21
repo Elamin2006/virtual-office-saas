@@ -36,5 +36,4 @@ next-env.d.ts
 
 AGENTS.md
 AI_AGENT_GUIDE.md
-*.env
-.env.example
+.env*
