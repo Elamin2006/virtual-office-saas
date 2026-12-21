@@ -9,10 +9,11 @@ interface MarketingLayoutProps {
 
 export default function MarketingLayout({ children }: MarketingLayoutProps) {
   return (
-    <div className="flex min-h-dvh flex-col bg-white text-slate-950">
+    <div className="flex min-h-dvh flex-col bg-background text-foreground transition-colors 
+    duration-200">
       <MarketingHeader />
 
-      <main className="flex-1">{children}</main>
+      <main className="min-w-0 flex-1">{children}</main>
 
       <MarketingFooter />
     </div>

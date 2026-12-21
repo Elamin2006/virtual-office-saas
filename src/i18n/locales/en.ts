@@ -81,6 +81,75 @@ const en = {
   passwordResetSuccessDescription:
     "You can now sign in with your new password.",
 
+  marketingSecurity: {
+    loadingLabel: "Loading the Cirvo security page",
+
+    hero: {
+      eyebrow: "Security & privacy",
+      title: "Your data stays yours",
+      description:
+        "Built from day one on organization isolation, server-side permissions and an audit log nobody can edit.",
+    },
+
+    features: {
+      organizationIsolation: {
+        title: "Full organization isolation",
+        description:
+          "Every request checks the organization on the server. Guessing a record ID shows nothing.",
+      },
+      serverPermissions: {
+        title: "Server-side permissions",
+        description:
+          "Hiding a button is not security. Every action is checked by role.",
+      },
+      auditLog: {
+        title: "Immutable audit log",
+        description:
+          "Changes to attendance, roles and links are logged with who, when and why.",
+      },
+      driveRecordings: {
+        title: "Recordings in your Drive",
+        description:
+          "Files go to your organization's folder, private links by default.",
+      },
+      phoneSignIn: {
+        title: "Phone sign-in",
+        description:
+          "12+ character passwords and one-time SMS reset codes that expire in 5 minutes.",
+      },
+      retentionPolicies: {
+        title: "Retention policies",
+        description:
+          "Choose how long data stays; it is deleted automatically and logged.",
+      },
+    },
+
+    protection: {
+      title: "How we protect data",
+
+      data: {
+        encryption: "Encryption in transit (TLS 1.2+) and at rest",
+        passwordHash: "Passwords stored with a strong hash, never as text",
+        sessionRevocation:
+          "Sessions revoked on every device when a password changes",
+      },
+
+      account: {
+        signInErrors: "One sign-in error for a wrong number or wrong password",
+        attemptLimits: "Attempt limits per number and per device",
+        staffAccess: "Any staff access to customer data is logged",
+      },
+    },
+
+    vulnerability: {
+      title: "Found a vulnerability?",
+      description:
+        "Send it to security@cirvo.app and we will respond within 48 hours.",
+      action: "Report an issue",
+      emailSubject: "Security vulnerability report",
+    },
+  },
+
   register: {
     title: "Create your company account",
     description:
@@ -590,8 +659,7 @@ const en = {
       usual: {
         reconnects: {
           label: "Reconnects",
-          description:
-            "Two tabs or a dropped connection get counted twice.",
+          description: "Two tabs or a dropped connection get counted twice.",
         },
         verification: {
           label: "Verification window",
@@ -667,8 +735,7 @@ const en = {
           title: "Honest numbers",
           subtitle: "Numbers you can explain",
           eyebrow: "Honest numbers",
-          headline:
-            "We call connected time connected time, not productivity.",
+          headline: "We call connected time connected time, not productivity.",
           panelTitle: "In the product",
           panelDescription:
             "In every report, connected, idle and audio/video time sit in separate columns, each with its rule.",
@@ -682,8 +749,7 @@ const en = {
           title: "Privacy first",
           subtitle: "Your data stays yours",
           eyebrow: "Privacy first",
-          headline:
-            "Your organization's data never leaves your organization.",
+          headline: "Your organization's data never leaves your organization.",
           panelTitle: "In the product",
           panelDescription:
             "Every record belongs to one organization, and permissions are checked on the server for every request.",
@@ -697,8 +763,7 @@ const en = {
           title: "Real simplicity",
           subtitle: "One button to start",
           eyebrow: "Real simplicity",
-          headline:
-            "Nobody should need a manual to join a session.",
+          headline: "Nobody should need a manual to join a session.",
           panelTitle: "In the product",
           panelDescription:
             "One button opens the office. Joining, presence, and attendance follow from it, without a second tool.",
