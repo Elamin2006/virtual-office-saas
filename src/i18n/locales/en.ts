@@ -76,8 +76,7 @@ const en = {
     "Your organization is pending approval. You can sign in once it is approved.",
   resetCodeSent:
     "If the phone number matches an account, we sent a 6-digit code.",
-  resetSessionExpired:
-    "Start the password reset again to continue.",
+  resetSessionExpired: "Start the password reset again to continue.",
 
   // Verify OTP / reset password
   changeNumber: "Change number",
@@ -829,6 +828,82 @@ const en = {
         },
       },
     },
+  },
+
+  helpCenter: {
+    hero: {
+      eyebrow: "Security & privacy",
+      title: "How can we help?",
+      description: "Search the guides or pick a topic below.",
+      searchPlaceholder: "How do I change the grace period?",
+    },
+    categories: {
+      gettingStarted: {
+        title: "Getting started",
+        description: "Create your organization and invite your team",
+        count: "8 articles",
+      },
+      virtualOffice: {
+        title: "Virtual office",
+        description: "Rooms, audio, video and screen sharing",
+        count: "12 articles",
+      },
+      attendance: {
+        title: "Attendance & lateness",
+        description: "Statuses, grace period and corrections",
+        count: "10 articles",
+      },
+      reports: {
+        title: "Reports",
+        description: "Reading reports and exporting",
+        count: "6 articles",
+      },
+      recordings: {
+        title: "Recordings & Drive",
+        description: "Connecting and fixing uploads",
+        count: "7 articles",
+      },
+      billing: {
+        title: "Account & billing",
+        description: "Plans, payment and seats",
+        count: "9 articles",
+      },
+    },
+    articles: {
+      latenessCalculation: {
+        title: "How is counted lateness calculated?",
+        answer:
+          "Counted lateness is calculated by subtracting your organization's configured grace period from the time between the scheduled start and the member's first verified join. For example, joining 15 minutes late with a 10-minute grace period results in 5 counted minutes.",
+      },
+      pendingReview: {
+        title: 'Why does a student show "Pending review"?',
+        answer:
+          "Pending review indicates that the attendance record requires verification or a review before its final status is confirmed. An administrator can inspect the record and apply an appropriate correction with an explanation.",
+      },
+      googleDrive: {
+        title: "Connecting Google Drive and picking a folder",
+        answer:
+          "Connect your organization's Google Drive account, authorize access and select the destination folder. Recordings can then be organized automatically. An administrator can check the upload status if a recording fails.",
+      },
+      guestLink: {
+        title: "Creating a guest link for an outside speaker",
+        answer:
+          "A guest link provides restricted access to a designated virtual office session. Share the generated link with the guest and make sure its configured access period and permissions are appropriate.",
+      },
+      forgotPassword: {
+        title: "A student forgot their password",
+        answer:
+          "Students should use the password recovery process from the sign-in page. They can enter their registered phone number and follow the verification instructions to reset their password.",
+      },
+    },
+    mostRead: "Most read",
+    clearFilters: "Clear filters",
+    noResults: "No matching guides found.",
+    noResultsDescription:
+      "Try another search term or browse the available categories.",
+    contactTitle: "Still need help?",
+    contactDescription: "Support replies during business hours.",
+    contactButton: "Contact support",
   },
 } as const;
 
