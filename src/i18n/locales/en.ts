@@ -619,6 +619,128 @@ const en = {
       },
     },
   },
+
+  marketingAbout: {
+    loadingLabel: "Loading the Cirvo about page",
+
+    hero: {
+      eyebrow: "About Cirvo",
+      title: "Built so remote teams feel like they share one place",
+      description:
+        "We started when we saw bootcamps and academies losing hours every week on attendance sheets nobody trusted.",
+      stats: {
+        organizations: {
+          value: "120+",
+          label: "organizations use Cirvo",
+        },
+        students: {
+          value: "9,000+",
+          label: "students and mentors",
+        },
+        hours: {
+          value: "4.2M",
+          label: "connected hours measured",
+        },
+        uptime: {
+          value: "99.9%",
+          label: "uptime",
+        },
+      },
+    },
+
+    story: {
+      title: "Our story",
+      imageAlt:
+        "Isometric illustration of the Cirvo virtual office with meeting rooms, shared desks, a lounge, and team avatars",
+      paragraphs: {
+        first:
+          "In 2024 we ran an online bootcamp for 200 students. Every day we spent an hour matching meeting links against the attendance sheet, and the numbers still disagreed.",
+        second:
+          "So we built Cirvo: a virtual office people like walking into, with attendance that comes out of it by clear rules anyone can explain.",
+      },
+    },
+
+    beliefs: {
+      title: "What we believe",
+      items: {
+        honest: {
+          title: "Honest numbers",
+          subtitle: "Numbers you can explain",
+          eyebrow: "Honest numbers",
+          headline:
+            "We call connected time connected time, not productivity.",
+          panelTitle: "In the product",
+          panelDescription:
+            "In every report, connected, idle and audio/video time sit in separate columns, each with its rule.",
+          metrics: {
+            connected: "Connected",
+            idle: "Idle",
+            media: "Audio / video",
+          },
+        },
+        privacy: {
+          title: "Privacy first",
+          subtitle: "Your data stays yours",
+          eyebrow: "Privacy first",
+          headline:
+            "Your organization's data never leaves your organization.",
+          panelTitle: "In the product",
+          panelDescription:
+            "Every record belongs to one organization, and permissions are checked on the server for every request.",
+          points: {
+            scoped: "Organization data is isolated from other tenants",
+            credentials: "Google Drive credentials are encrypted",
+            audited: "Support access is justified and audited",
+          },
+        },
+        simplicity: {
+          title: "Real simplicity",
+          subtitle: "One button to start",
+          eyebrow: "Real simplicity",
+          headline:
+            "Nobody should need a manual to join a session.",
+          panelTitle: "In the product",
+          panelDescription:
+            "One button opens the office. Joining, presence, and attendance follow from it, without a second tool.",
+          points: {
+            join: "One click from any browser",
+            schedule: "Schedules and grace periods are set once",
+            reports: "Reports build themselves after each session",
+          },
+        },
+      },
+    },
+
+    team: {
+      title: "The team",
+      members: {
+        yasmin: {
+          name: "Yasmin Fouad",
+          role: "Co-founder, CEO",
+          description: "Ran a 200-student bootcamp before building Cirvo.",
+          status: "Available, Studio A",
+        },
+        mohamed: {
+          name: "Mohamed Rashad",
+          role: "Co-founder, CTO",
+          description: "Owns the attendance engine and its rules.",
+          status: "Focusing, Focus room",
+        },
+        heba: {
+          name: "Heba Samy",
+          role: "Head of design",
+          description: "Draws every room in the virtual office.",
+          status: "Available, Lounge",
+        },
+        khaled: {
+          name: "Khaled Nabil",
+          role: "Customer success",
+          description: "Onboards every new academy personally.",
+          status: "In a call, Lobby",
+        },
+      },
+    },
+  },
 } as const;
 
 export default en;
