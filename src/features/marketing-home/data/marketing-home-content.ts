@@ -7,7 +7,7 @@ export const MARKETING_PATHS = {
   about: "/about",
   pricing: "/pricing",
   security: "/#security",
-  help: "/#help",
+  help: "/help",
   drive: "/#drive",
   access: "/#access",
   demo: PATHS.authorizationDemo,
