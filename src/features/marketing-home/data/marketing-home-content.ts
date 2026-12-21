@@ -5,7 +5,7 @@ export const MARKETING_PATHS = {
   home: PATHS.root,
   features: "/features",
   about: "/about",
-  pricing: "/#pricing",
+  pricing: "/pricing",
   security: "/#security",
   help: "/#help",
   drive: "/#drive",
