@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 
+import { AccountSessionsSkeleton } from "@/features/account-sessions/components/account-sessions-skeleton";
 import { AuditLogSkeleton } from "@/features/audit-log/components/audit-log-skeleton";
 import { AttendanceSkeleton } from "@/features/attendance/components/attendance-skeleton";
 import { StudentAttendanceSkeleton } from "@/features/attendance/components/student-attendance-skeleton";
@@ -43,6 +44,9 @@ export function DashboardRouteSkeleton() {
   const isReportsRoute = pathname.startsWith("/dashboard/reports");
   const isRoomsRoute = pathname.startsWith("/dashboard/rooms");
   const isPlanBillingRoute = pathname.startsWith("/dashboard/plan-billing");
+  const isAccountSessionsRoute = pathname.startsWith(
+    "/dashboard/account-sessions",
+  );
   const isSessionsRoute = pathname.startsWith("/dashboard/sessions");
 
   return (
@@ -115,6 +119,10 @@ export function DashboardRouteSkeleton() {
         ) : isPlanBillingRoute ? (
           <div className="min-h-[60vh] p-4 sm:p-6 lg:p-8">
             <PlanBillingSkeleton />
+          </div>
+        ) : isAccountSessionsRoute ? (
+          <div className="min-h-[60vh] p-4 sm:p-6 lg:p-8">
+            <AccountSessionsSkeleton />
           </div>
         ) : isSessionsRoute ? (
           <div className="min-h-[60vh] p-4 sm:p-6 lg:p-8">
