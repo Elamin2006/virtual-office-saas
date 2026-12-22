@@ -7,6 +7,7 @@ import {
   DoorClosed,
   House,
   ListChecks,
+  Map,
   MessagesSquare,
   MonitorSmartphone,
   Settings,
@@ -124,6 +125,12 @@ const SIDEBAR_NAVIGATION: Record<
           href: "/dashboard/students",
           icon: UsersRound,
           permission: PERMISSIONS.MEMBERS_VIEW,
+        },
+        {
+          label: "Workspaces",
+          href: "/dashboard/workspaces",
+          icon: Map,
+          permission: PERMISSIONS.WORKSPACES_VIEW,
         },
         {
           label: "Rooms",
