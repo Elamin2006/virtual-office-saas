@@ -46,6 +46,14 @@ export function AdminSchedulesPage({ canManage }: AdminSchedulesPageProps) {
         original policy.`}
       />
 
+      <p
+        role="note"
+        className="body-xs-regular rounded-lg border border-amber-500/30 bg-amber-500/5 px-3.5 py-2.5 text-muted-foreground"
+      >
+        Demo preview — schedules and exceptions in this session are static mock
+        data. No server changes are made.
+      </p>
+
       <div className="flex flex-wrap items-center gap-3">
         <ScheduleAudienceFilter value={audience} onChange={setAudience} />
 
