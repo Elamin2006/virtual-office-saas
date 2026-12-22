@@ -10,7 +10,6 @@ import {
   REVIEW_ITEMS,
   REVIEW_STATUS_COLORS,
   REVIEW_STATUS_DOT_COLORS,
-  type OverviewTeam,
   type ReviewItem,
 } from "@/features/overview/data/overview-mock-data";
 
@@ -29,7 +28,7 @@ function ReviewStatus({ item }: { item: ReviewItem }) {
 }
 
 interface ReviewQueueProps {
-  selectedTeam: OverviewTeam;
+  selectedTeam: string;
 }
 
 export function ReviewQueue({ selectedTeam }: ReviewQueueProps) {
@@ -41,6 +40,7 @@ export function ReviewQueue({ selectedTeam }: ReviewQueueProps) {
     <OverviewCard>
       <OverviewCardHeader
         title="Needs your review"
+        isDemo
         action={
           <Link
             href="/dashboard/attendance"

@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 
+import { DemoDataBadge } from "@/features/dashboard/components/demo-data-badge";
 import type {
   DashboardStat,
   DashboardStatTone,
@@ -19,29 +20,45 @@ const DETAIL_TONE_CLASSES: Record<
 
 interface DashboardStatCardProps {
   stat: DashboardStat;
+  isDemo?: boolean;
 }
 
-export function DashboardStatCard({ stat }: DashboardStatCardProps) {
+export function DashboardStatCard({
+  stat,
+  isDemo = false,
+}: DashboardStatCardProps) {
   const isFeatured = stat.tone === "featured";
 
   return (
     <article
       className={cn(
-        "flex min-h-26 min-w-0 flex-col justify-center rounded-2xl border px-5 py-4",
+        "relative flex min-h-26 min-w-0 flex-col justify-center rounded-2xl border px-5 py-4",
         isFeatured
           ? "border-transparent text-white"
           : "border-border bg-card text-foreground",
       )}
       style={isFeatured ? { background: FEATURED_BACKGROUND } : undefined}
     >
-      <p
-        className={cn(
-          "body-sm-regular",
-          isFeatured ? "text-white/80" : "text-muted-foreground",
-        )}
-      >
-        {stat.label}
-      </p>
+      <div className="flex items-start justify-between gap-2">
+        <p
+          className={cn(
+            "body-sm-regular",
+            isFeatured ? "text-white/80" : "text-muted-foreground",
+          )}
+        >
+          {stat.label}
+        </p>
+
+        {isDemo ? (
+          <DemoDataBadge
+            className={
+              isFeatured
+                ? "border-white/40 bg-white/15 text-white dark:border-white/40 dark:bg-white/15 dark:text-white"
+                : "shrink-0"
+            }
+          />
+        ) : null}
+      </div>
 
       <p className="mt-1 text-2xl leading-8 font-bold tracking-tight tabular-nums">
         {stat.value}

@@ -12,7 +12,6 @@ import {
   AVATAR_COLORS,
   type AttendancePeriod,
   type AttendanceRecord,
-  type OverviewTeam,
 } from "@/features/overview/data/overview-mock-data";
 
 import { cn } from "@/lib/utils";
@@ -22,7 +21,7 @@ interface AttendanceByDateProps {
   onPeriodChange: (period: AttendancePeriod) => void;
   selectedDate: string;
   onDateChange: (date: string) => void;
-  selectedTeam: OverviewTeam;
+  selectedTeam: string;
 }
 
 function AttendanceRecordCard({ record }: { record: AttendanceRecord }) {
@@ -91,7 +90,7 @@ export function AttendanceByDate({
     <OverviewCard>
       <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-center">
         <div>
-          <OverviewCardHeader title="Attendance by date" />
+          <OverviewCardHeader title="Attendance by date" isDemo />
 
           <p className="-mt-3 text-xs text-muted-foreground">{formattedDate}</p>
         </div>
