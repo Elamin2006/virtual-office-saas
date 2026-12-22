@@ -2,8 +2,11 @@
  * Demonstration data only.
  *
  * These values mirror the reference design and are not read from or written to
- * a backend. Replace them when the recordings API is available.
+ * a backend. The live recordings page reads the recordings API instead; this
+ * file supplies shared presentation types/status metadata and the demo fixture.
  */
+
+import type { RecordingStatus } from "@/features/dashboard/api/dashboard-api";
 
 export const RECORDING_UPLOAD_STATUSES = [
   "pending",
@@ -67,6 +70,8 @@ export interface DriveConnectionState {
   status: DriveConnectionStatus;
   accountEmail: string;
   folderPath: string;
+  folderUrl?: string | null;
+  lastError?: string | null;
 }
 
 export const RECORDINGS_DEMO_DRIVE_CONNECTION: DriveConnectionState = {
@@ -86,6 +91,10 @@ export interface RecordingRow {
   progressPercent?: number;
   retryNote?: string;
   errorMessage?: string;
+  recordingStatus?: RecordingStatus;
+  driveUrl?: string | null;
+  startedByMembershipId?: string | null;
+  statusNote?: string;
 }
 
 export const RECORDINGS_DEMO_ROWS: readonly RecordingRow[] = [
