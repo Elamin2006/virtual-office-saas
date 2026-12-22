@@ -1,84 +1,92 @@
 "use client";
 
-import { useState } from "react";
-
-import { AttendanceEditRequestDialog } from "@/features/attendance/components/attendance-edit-request-dialog";
-import { AttendancePageHeader } from "@/features/attendance/components/attendance-page-header";
-import { StudentAttendanceSummaryCards } from "@/features/attendance/components/student-attendance-summary-cards";
-import { StudentAttendanceTable } from "@/features/attendance/components/student-attendance-table";
-import {
-  STUDENT_ATTENDANCE_ROWS,
-  STUDENT_ATTENDANCE_SUMMARY,
-  type StudentAttendanceRow,
-} from "@/features/attendance/data/attendance-mock";
-import { exportStudentAttendanceToExcel } from "@/features/attendance/utils/attendance-export";
+import { SchedulePageHeader } from "@/components/shared/schedule-page-header";
+import { AttendanceErrorState } from "@/features/attendance/components/attendance-error-state";
+import { LiveAttendanceSkeleton } from "@/features/attendance/components/live-attendance-skeleton";
+import { getAttendanceLoadErrorMessage } from "@/features/attendance/lib/attendance-display";
+import { LiveAttendancePage } from "@/features/attendance/pages/live-attendance-page";
+import { StudentAttendanceDemoPage } from "@/features/attendance/pages/student-attendance-demo-page";
+import { useDashboardContext } from "@/features/dashboard/hooks/use-dashboard-context";
+import { usePermissions } from "@/hooks/use-permissions";
+import { isApiError } from "@/lib/api/errors";
+import { PERMISSIONS, ROLES } from "@/lib/authorization/permissions";
 
 export function StudentAttendancePage() {
-  const [editTarget, setEditTarget] = useState<StudentAttendanceRow | null>(
-    null,
-  );
-  const [demoNotice, setDemoNotice] = useState<string | null>(null);
+  const dashboard = useDashboardContext();
+  const { role, hasPermission } = usePermissions();
 
-  function openEditRequestDialog(row: StudentAttendanceRow) {
-    setDemoNotice(null);
-    setEditTarget(row);
+  const canCorrect = hasPermission(PERMISSIONS.ATTENDANCE_CORRECT);
+  const isAdmin =
+    role === ROLES.ORGANIZATION_ADMIN || role === ROLES.PLATFORM_SUPER_ADMIN;
+
+  if (dashboard.isDemoSession) {
+    return <StudentAttendanceDemoPage />;
   }
 
-  async function handleExport() {
-    try {
-      await exportStudentAttendanceToExcel(STUDENT_ATTENDANCE_ROWS);
-      setDemoNotice(
-        `Exported ${STUDENT_ATTENDANCE_ROWS.length} student attendance records to Excel.`,
-      );
-    } catch {
-      setDemoNotice(
-        "The Excel export could not be generated. Please try again.",
-      );
-    }
+  if (dashboard.isPending) {
+    return <LiveAttendanceSkeleton />;
+  }
+
+  if (dashboard.isError) {
+    const error = dashboard.error;
+    const isUnauthorized = isApiError(error) && error.status === 401;
+    const isForbidden = isApiError(error) && error.status === 403;
+
+    return (
+      <div className="flex w-full flex-col gap-5">
+        <SchedulePageHeader
+          title="Students’ attendance"
+          description="Attendance records scoped to your role by the backend."
+        />
+
+        <AttendanceErrorState
+          title={
+            isUnauthorized
+              ? "Session expired"
+              : isForbidden
+                ? "Access denied"
+                : "Unable to load student attendance"
+          }
+          message={getAttendanceLoadErrorMessage(error)}
+          isUnauthorized={isUnauthorized}
+          onRetry={() => void dashboard.refetch()}
+          isRetrying={dashboard.isFetching}
+        />
+      </div>
+    );
+  }
+
+  if (!dashboard.organization || !dashboard.organizationId) {
+    return (
+      <div className="flex w-full flex-col gap-5">
+        <SchedulePageHeader
+          title="Students’ attendance"
+          description="Attendance records scoped to your role by the backend."
+        />
+
+        <AttendanceErrorState
+          title="No active organization"
+          message="Your account does not have an active organization membership, so student attendance can't be loaded."
+        />
+      </div>
+    );
   }
 
   return (
-    <div className="flex w-full flex-col gap-5">
-      <AttendancePageHeader
-        title="Students’ attendance"
-        description="Frontend cohort, today. Admins make changes; you can request one with a reason."
-        onExport={() => void handleExport()}
-      />
-
-      {demoNotice ? (
-        <p
-          role="status"
-          className="body-xs-regular rounded-lg border border-border bg-card px-3.5 py-2.5 text-muted-foreground"
-        >
-          {demoNotice}
-        </p>
-      ) : null}
-
-      <StudentAttendanceSummaryCards summary={STUDENT_ATTENDANCE_SUMMARY} />
-
-      <section
-        aria-label="Student attendance records"
-        className="rounded-2xl border border-border bg-card p-4 sm:p-5"
-      >
-        <StudentAttendanceTable
-          rows={STUDENT_ATTENDANCE_ROWS}
-          onRequestEdit={openEditRequestDialog}
-        />
-      </section>
-
-      {editTarget ? (
-        <AttendanceEditRequestDialog
-          key={editTarget.id}
-          row={editTarget}
-          onClose={() => setEditTarget(null)}
-          onSubmitted={(row) => {
-            setEditTarget(null);
-            setDemoNotice(
-              `Demo only: the edit request for ${row.name} passed validation but was not sent. No backend is connected.`,
-            );
-          }}
-        />
-      ) : null}
-    </div>
+    <LiveAttendancePage
+      key={dashboard.organizationId}
+      organizationId={dashboard.organizationId}
+      organizationName={dashboard.organization.name}
+      timeZone={dashboard.timeZone}
+      title="Students’ attendance"
+      description={
+        isAdmin
+          ? `Verified attendance records and review queue for ${dashboard.organization.name}.`
+          : `Attendance records visible to you in ${dashboard.organization.name}. The backend scopes records to your assigned students; admins apply manual corrections.`
+      }
+      canCorrect={canCorrect}
+      canRequestReview={!isAdmin}
+      canExportCsv={isAdmin}
+    />
   );
 }
