@@ -10,11 +10,6 @@ export type DashboardSidebarBadgeKey =
   | "todaysAttendance"
   | "studentAttendance";
 
-export const DASHBOARD_SIDEBAR_WORKSPACE = {
-  name: "Mentorship HQ",
-  timezone: "Asia/Riyadh",
-} as const;
-
 /**
  * Demonstration data only.
  *

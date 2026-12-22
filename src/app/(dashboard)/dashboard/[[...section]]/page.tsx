@@ -10,6 +10,7 @@ import { DashboardPermissionPage } from "@/features/dashboard/pages/dashboard-pe
 import { MembersPage } from "@/features/members/pages/members-page";
 import { MessagesPage } from "@/features/messages/pages/messages-page";
 import { PreferencesPage } from "@/features/preferences/pages/preferences-page";
+import { ProfilePage } from "@/features/profile/pages/profile-page";
 import { RecordingsPage } from "@/features/recordings/pages/recordings-page";
 import { ReportsPage } from "@/features/reports/pages/reports-page";
 import { RoomsPage } from "@/features/rooms/pages/rooms-page";
@@ -104,6 +105,10 @@ const DASHBOARD_SECTIONS = {
     title: "Active sessions",
     permission: PERMISSIONS.DASHBOARD_VIEW,
   },
+  profile: {
+    title: "Profile & organization",
+    permission: PERMISSIONS.DASHBOARD_VIEW,
+  },
   settings: {
     title: "Settings",
     permission: PERMISSIONS.POLICIES_MANAGE,
@@ -168,6 +173,8 @@ export default async function DashboardPage({ params }: DashboardPageProps) {
       <PlanBillingPage />
     ) : sectionKey === "account-sessions" ? (
       <AccountSessionsPage />
+    ) : sectionKey === "profile" ? (
+      <ProfilePage />
     ) : sectionKey === "sessions" ? (
       <SessionsPage />
     ) : undefined;

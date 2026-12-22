@@ -4,6 +4,7 @@ import {
   type Role,
 } from "@/lib/authorization/permissions";
 import type { AuthorizationSession } from "@/types/authorization";
+import { selectActiveMembership } from "@/features/auth/lib/membership";
 import type { AuthUser, OrgRole } from "@/features/auth/types/auth";
 
 const ROLE_BY_MEMBERSHIP_ROLE: Record<OrgRole, Role> = {
@@ -11,12 +12,6 @@ const ROLE_BY_MEMBERSHIP_ROLE: Record<OrgRole, Role> = {
   mentor: ROLES.SENIOR_MENTOR,
   student: ROLES.STUDENT_MEMBER,
 };
-
-const MEMBERSHIP_ROLE_PRIORITY: readonly OrgRole[] = [
-  "admin",
-  "mentor",
-  "student",
-];
 
 /**
  * Maps the authenticated backend user to the existing UI authorization model.
@@ -34,13 +29,7 @@ export function buildAuthorizationSession(
     };
   }
 
-  const activeMemberships = user.memberships.filter(
-    (membership) => membership.status === "active",
-  );
-
-  const membership = MEMBERSHIP_ROLE_PRIORITY.map((role) =>
-    activeMemberships.find((item) => item.role === role),
-  ).find((item) => item !== undefined);
+  const membership = selectActiveMembership(user.memberships ?? []);
 
   if (!membership) {
     return null;
