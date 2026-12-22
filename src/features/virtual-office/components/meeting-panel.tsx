@@ -18,6 +18,9 @@ import {
   SelectItem,
   SelectTrigger,
 } from "@/components/ui/select";
+import type { DashboardRecording } from "@/features/dashboard/api/dashboard-api";
+import { useStartRecording, useStopRecording } from "@/features/recordings/hooks/use-recordings";
+import { getRecordingsErrorMessage } from "@/features/recordings/lib/recordings-display";
 import type { WorkspaceRoom } from "@/features/workspaces/api/workspaces-api";
 import {
   useHostMuteMutation,
@@ -54,6 +57,7 @@ interface MeetingPanelProps {
   workspaceId: string;
   rooms: readonly WorkspaceRoom[];
   canHostMeetings: boolean;
+  canRecord: boolean;
   timeZone: string | null;
 }
 
@@ -62,10 +66,14 @@ export function MeetingPanel({
   workspaceId,
   rooms,
   canHostMeetings,
+  canRecord,
   timeZone,
 }: MeetingPanelProps) {
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [isHandRaised, setIsHandRaised] = useState(false);
+  const [consentConfirmed, setConsentConfirmed] = useState(false);
+  const [activeRecording, setActiveRecording] =
+    useState<DashboardRecording | null>(null);
   const [notice, setNotice] = useState("");
 
   const worldTokenMutation = useWorldTokenMutation(
@@ -86,6 +94,8 @@ export function MeetingPanel({
     organizationId,
     workspaceId,
   );
+  const startRecordingMutation = useStartRecording(organizationId);
+  const stopRecordingMutation = useStopRecording(organizationId);
 
   const effectiveRoomId =
     selectedRoomId && rooms.some((room) => room.id === selectedRoomId)
@@ -103,6 +113,8 @@ export function MeetingPanel({
     hostMuteMutation.reset();
     hostScreenShareMutation.reset();
     lowerHandsMutation.reset();
+    startRecordingMutation.reset();
+    stopRecordingMutation.reset();
   }
 
   function handleRoomChange(value: string | null) {
@@ -111,6 +123,7 @@ export function MeetingPanel({
 
     setSelectedRoomId(nextRoomId);
     setIsHandRaised(false);
+    setConsentConfirmed(false);
     resetFeedback();
   }
 
@@ -211,6 +224,57 @@ export function MeetingPanel({
     }
   }
 
+  async function handleStartRecording() {
+    if (
+      !effectiveRoomId ||
+      !selectedRoom ||
+      !selectedRoom.recording_allowed ||
+      !consentConfirmed
+    ) {
+      return;
+    }
+
+    resetFeedback();
+
+    try {
+      const recording = await startRecordingMutation.mutateAsync({
+        workspaceId,
+        roomId: effectiveRoomId,
+        consent: true,
+      });
+
+      setActiveRecording(recording);
+      setConsentConfirmed(false);
+      setNotice(
+        `Recording started for ${
+          recording.room_name.trim() || selectedRoom.name
+        }.`,
+      );
+    } catch {
+      // The mutation error is rendered below.
+    }
+  }
+
+  async function handleStopRecording() {
+    if (!activeRecording || activeRecording.status !== "recording") {
+      return;
+    }
+
+    stopRecordingMutation.reset();
+
+    try {
+      await stopRecordingMutation.mutateAsync({
+        recordingId: activeRecording.id,
+      });
+      setActiveRecording(null);
+      setNotice(
+        "Recording stopped. It will upload to Google Drive automatically.",
+      );
+    } catch {
+      // The mutation error is rendered below.
+    }
+  }
+
   const worldToken = worldTokenMutation.data ?? null;
   const mediaToken = mediaTokenMutation.data ?? null;
   const hostState = hostMuteMutation.data ?? hostScreenShareMutation.data ?? null;
@@ -247,6 +311,17 @@ export function MeetingPanel({
             "Could not lower raised hands. Try again.",
           )
         : null;
+  const recordingError = startRecordingMutation.isError
+    ? getRecordingsErrorMessage(
+        startRecordingMutation.error,
+        "Could not start recording. Check that Google Drive is connected and try again.",
+      )
+    : stopRecordingMutation.isError
+      ? getRecordingsErrorMessage(
+          stopRecordingMutation.error,
+          "Could not stop the recording. Try again.",
+        )
+      : null;
 
   const worldTokenExpiry = worldToken
     ? formatMeetingExpiry(worldToken.expires_at, timeZone)
@@ -534,6 +609,98 @@ export function MeetingPanel({
               className="body-xs-regular mt-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-destructive"
             >
               {hostError}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {canRecord ? (
+        <div className="mt-4 border-t border-border pt-4">
+          <h3 className="body-sm-medium font-semibold text-foreground">
+            Recording
+          </h3>
+
+          {activeRecording ? (
+            <div className="mt-2 rounded-xl border border-border bg-muted/40 px-3 py-2.5">
+              <p className="body-xs-medium text-foreground">
+                Recording in progress:{" "}
+                {activeRecording.room_name.trim() || "Selected room"}
+              </p>
+              <p className="body-xs-regular mt-1 text-muted-foreground">
+                Stop recording to finalize it and upload it to Google Drive.
+              </p>
+              <button
+                type="button"
+                onClick={() => void handleStopRecording()}
+                disabled={stopRecordingMutation.isPending}
+                aria-busy={stopRecordingMutation.isPending}
+                className="body-xs-medium mt-2 inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-destructive/40 bg-destructive/10 px-3 text-destructive transition-colors hover:bg-destructive/20 disabled:pointer-events-none disabled:opacity-60"
+              >
+                <Video aria-hidden="true" className="size-3.5" />
+                {stopRecordingMutation.isPending
+                  ? "Stopping…"
+                  : "Stop recording"}
+              </button>
+            </div>
+          ) : effectiveRoomId ? (
+            selectedRoom && selectedRoom.recording_allowed === false ? (
+              <p className="body-xs-regular mt-2 text-muted-foreground">
+                Recording is disabled for this room.
+              </p>
+            ) : (
+              <>
+                <label className="body-xs-regular mt-2 flex items-start gap-2 text-muted-foreground">
+                  <input
+                    type="checkbox"
+                    checked={consentConfirmed}
+                    onChange={(event) =>
+                      setConsentConfirmed(event.target.checked)
+                    }
+                    className="mt-0.5 size-4 shrink-0 accent-[var(--action-primary-default)]"
+                  />
+                  <span>
+                    I confirm participants were notified and consent to this
+                    room being recorded.
+                  </span>
+                </label>
+
+                <button
+                  type="button"
+                  onClick={() => void handleStartRecording()}
+                  disabled={
+                    !consentConfirmed || startRecordingMutation.isPending
+                  }
+                  aria-busy={startRecordingMutation.isPending}
+                  className={cn(
+                    "mt-2",
+                    PRIMARY_ACTION_BUTTON_CLASSES,
+                  )}
+                >
+                  <Video aria-hidden="true" className="size-3.5" />
+                  {startRecordingMutation.isPending
+                    ? "Starting…"
+                    : "Start recording"}
+                </button>
+
+                <p className="body-xs-regular mt-2 text-muted-foreground">
+                  Google Drive must be connected before a recording can start.
+                  Start and stop requests are sent to the API; the browser does
+                  not capture media itself.
+                </p>
+              </>
+            )
+          ) : (
+            <p className="body-xs-regular mt-2 text-muted-foreground">
+              Select a room to start recording.
+            </p>
+          )}
+
+          {recordingError ? (
+            <p
+              role="alert"
+              className="body-xs-regular mt-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-destructive"
+            >
+              {recordingError}
             </p>
           ) : null}
         </div>

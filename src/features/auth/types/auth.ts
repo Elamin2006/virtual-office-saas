@@ -1,3 +1,5 @@
+import type { CountryCode } from "@/features/auth/lib/phone";
+
 export type OrgRole = "admin" | "mentor" | "student";
 
 export type MembershipStatus =
@@ -115,7 +117,7 @@ export type LoginResult =
 
 export interface PasswordResetCodePayload {
   phone: string;
-  country?: string;
+  country: CountryCode;
 }
 
 export interface ResetPasswordPayload {
@@ -123,7 +125,7 @@ export interface ResetPasswordPayload {
   password: string;
   password_confirmation: string;
   phone: string;
-  country?: string;
+  country: CountryCode;
 }
 
 export interface RegisterCompanyPayload {

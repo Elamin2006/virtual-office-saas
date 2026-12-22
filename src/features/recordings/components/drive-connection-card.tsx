@@ -13,6 +13,8 @@ import { cn } from "@/lib/utils";
 
 interface DriveConnectionCardProps {
   connection: DriveConnectionState;
+  isConnecting?: boolean;
+  isDisconnecting?: boolean;
   onChangeFolder: () => void;
   onDisconnect: () => void;
   onReconnect: () => void;
@@ -20,6 +22,8 @@ interface DriveConnectionCardProps {
 
 export function DriveConnectionCard({
   connection,
+  isConnecting = false,
+  isDisconnecting = false,
   onChangeFolder,
   onDisconnect,
   onReconnect,
@@ -27,6 +31,7 @@ export function DriveConnectionCard({
   const titleId = useId();
 
   const isConnected = connection.status === "connected";
+  const isBusy = isConnecting || isDisconnecting;
 
   return (
     <section
@@ -60,13 +65,30 @@ export function DriveConnectionCard({
                   className="mx-0.5 inline size-3.5 align-[-2px]"
                   strokeWidth={1.75}
                 />{" "}
-                <span>{connection.folderPath}</span>
+                {connection.folderUrl ? (
+                  <a
+                    href={connection.folderUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:underline"
+                  >
+                    {connection.folderPath}
+                  </a>
+                ) : (
+                  <span>{connection.folderPath}</span>
+                )}
               </p>
             ) : (
               <p className="body-sm-regular mt-0.5 text-muted-foreground">
                 New recordings will wait as Pending until you reconnect.
               </p>
             )}
+
+            {connection.lastError ? (
+              <p className="body-xs-regular mt-1 break-words text-destructive">
+                Last error: {connection.lastError}
+              </p>
+            ) : null}
           </div>
         </div>
 
@@ -75,11 +97,17 @@ export function DriveConnectionCard({
 
           {isConnected ? (
             <>
-              <RecordingsOutlineButton onClick={onChangeFolder}>
+              <RecordingsOutlineButton
+                onClick={onChangeFolder}
+                disabled={isBusy}
+              >
                 Change folder
               </RecordingsOutlineButton>
 
-              <RecordingsOutlineButton onClick={onDisconnect}>
+              <RecordingsOutlineButton
+                onClick={onDisconnect}
+                disabled={isBusy}
+              >
                 Disconnect
               </RecordingsOutlineButton>
             </>
@@ -88,9 +116,11 @@ export function DriveConnectionCard({
               type="button"
               size="48"
               onClick={onReconnect}
+              disabled={isBusy}
+              aria-busy={isConnecting}
               className="h-10! w-auto! rounded-lg px-4 text-sm! font-medium!"
             >
-              Reconnect Drive
+              {isConnecting ? "Redirecting…" : "Reconnect Drive"}
             </Button>
           )}
         </div>
