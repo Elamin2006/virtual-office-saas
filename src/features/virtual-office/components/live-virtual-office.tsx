@@ -15,8 +15,12 @@ import {
   DashboardErrorState,
   DashboardListSkeleton,
 } from "@/features/dashboard/components/dashboard-state";
+import { useDashboardContext } from "@/features/dashboard/hooks/use-dashboard-context";
 import { useOrganizationPresence } from "@/features/dashboard/hooks/use-dashboard-queries";
 import { getDashboardErrorMessage } from "@/features/dashboard/lib/dashboard-formatters";
+import { MeetingPanel } from "@/features/virtual-office/components/meeting-panel";
+import { usePermissions } from "@/hooks/use-permissions";
+import { ROLES } from "@/lib/authorization/permissions";
 import {
   useAllWorkspaces,
   useWorkspace,
@@ -299,6 +303,12 @@ export function LiveVirtualOffice({
   organizationName,
   canViewPresence,
 }: LiveVirtualOfficeProps) {
+  const dashboard = useDashboardContext();
+  const { role } = usePermissions();
+  const canHostMeetings =
+    role === ROLES.ORGANIZATION_ADMIN || role === ROLES.SENIOR_MENTOR;
+  const timeZone = dashboard.timeZone;
+
   const workspacesQuery = useAllWorkspaces(organizationId);
   const [selectedWorkspaceId, setSelectedWorkspaceId] = useState<string | null>(
     null,
@@ -386,8 +396,9 @@ export function LiveVirtualOffice({
       </header>
 
       <p role="note" className="body-xs-regular rounded-lg border border-amber-500/30 bg-amber-500/5 px-3.5 py-2.5 text-muted-foreground">
-        Live map data is loaded from the API. Realtime movement, room entry, media,
-        and connection status are unavailable until the world-server protocol is documented.
+        Live map data, meeting tokens, and room meeting controls are connected
+        to the API. Realtime movement, media transport, and live connection
+        status are not connected in this build.
       </p>
 
       {workspaceQuery.isPending ? (
@@ -400,17 +411,29 @@ export function LiveVirtualOffice({
           isRetrying={workspaceQuery.isFetching}
         />
       ) : (
-        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
           <WorkspaceMap workspace={workspaceQuery.data} />
-          <PresencePanel
-            entries={presenceEntries}
-            isLoading={presenceQuery.isPending}
-            isError={presenceQuery.isError}
-            canViewPresence={canViewPresence}
-            errorMessage={presenceErrorMessage}
-            onRefresh={() => void presenceQuery.refetch()}
-            isRefreshing={presenceQuery.isFetching}
-          />
+
+          <div className="flex min-w-0 flex-col gap-5">
+            <MeetingPanel
+              key={effectiveWorkspaceId}
+              organizationId={organizationId}
+              workspaceId={effectiveWorkspaceId}
+              rooms={workspaceQuery.data.rooms ?? []}
+              canHostMeetings={canHostMeetings}
+              timeZone={timeZone}
+            />
+
+            <PresencePanel
+              entries={presenceEntries}
+              isLoading={presenceQuery.isPending}
+              isError={presenceQuery.isError}
+              canViewPresence={canViewPresence}
+              errorMessage={presenceErrorMessage}
+              onRefresh={() => void presenceQuery.refetch()}
+              isRefreshing={presenceQuery.isFetching}
+            />
+          </div>
         </div>
       )}
     </div>

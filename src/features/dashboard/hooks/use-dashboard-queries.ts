@@ -10,7 +10,7 @@ import {
   getRecordings,
   getScheduledSessions,
   getTeams,
-  markAllNotificationsRead,
+  markNotificationsRead,
   type DashboardConversation,
   type DashboardListResult,
   type DashboardMentorship,
@@ -91,19 +91,50 @@ export function useOrganizationNotifications(organizationId: string | null) {
   });
 }
 
-export function useMarkAllNotificationsRead(organizationId: string | null) {
+export interface MarkNotificationsReadVariables {
+  ids?: ReadonlyArray<string | number>;
+}
+
+export function useMarkNotificationsRead(organizationId: string | null) {
   const queryClient = useQueryClient();
 
-  return useMutation<number, Error, void>({
-    mutationFn: () => markAllNotificationsRead(requireOrganizationId(organizationId)),
-    onSuccess: (unread) => {
+  return useMutation<
+    number,
+    Error,
+    MarkNotificationsReadVariables | undefined
+  >({
+    mutationFn: (variables) =>
+      markNotificationsRead(
+        requireOrganizationId(organizationId),
+        variables?.ids,
+      ),
+    onSuccess: (unread, variables) => {
       if (!organizationId) {
         return;
       }
 
+      const targetIds =
+        variables?.ids && variables.ids.length > 0
+          ? new Set(variables.ids.map((id) => String(id)))
+          : null;
+      const readAt = new Date().toISOString();
+
       queryClient.setQueryData<DashboardNotificationsResult>(
         dashboardQueryKeys.notifications(organizationId),
-        (current) => (current ? { ...current, unread } : current),
+        (current) =>
+          current
+            ? {
+                unread,
+                items: current.items.map((notification) =>
+                  targetIds && !targetIds.has(String(notification.id))
+                    ? notification
+                    : {
+                        ...notification,
+                        read_at: notification.read_at ?? readAt,
+                      },
+                ),
+              }
+            : current,
       );
 
       void queryClient.invalidateQueries({

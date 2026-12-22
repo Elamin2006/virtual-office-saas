@@ -18,11 +18,27 @@ const INACTIVE_CHANNEL_CLASSES =
 
 const INACTIVE_DIRECT_CLASSES = "text-foreground hover:bg-muted";
 
+type SidebarConversation = MessageConversation & {
+  unreadCount?: number;
+};
+
+type SidebarDirectConversation = DirectConversation & {
+  unreadCount?: number;
+};
+
 interface MessagesSidebarProps {
-  conversations: readonly MessageConversation[];
+  conversations: readonly SidebarConversation[];
   activeConversationId: string;
   onSelectConversation: (conversationId: string) => void;
   className?: string;
+}
+
+function formatUnreadCount(count: number | undefined): string | null {
+  if (typeof count !== "number" || !Number.isFinite(count) || count <= 0) {
+    return null;
+  }
+
+  return count > 99 ? "99+" : String(Math.floor(count));
 }
 
 export function MessagesSidebar({
@@ -36,7 +52,7 @@ export function MessagesSidebar({
   );
 
   const directMessages = conversations.filter(
-    (conversation): conversation is DirectConversation =>
+    (conversation): conversation is SidebarDirectConversation =>
       conversation.kind === "direct",
   );
 
@@ -60,21 +76,37 @@ export function MessagesSidebar({
           <ul className="flex flex-col gap-1">
             {channels.map((channel) => {
               const isActive = channel.id === activeConversationId;
+              const unreadLabel = formatUnreadCount(channel.unreadCount);
 
               return (
                 <li key={channel.id}>
                   <button
                     type="button"
                     onClick={() => onSelectConversation(channel.id)}
-                    aria-label={`${channel.name} channel`}
+                    aria-label={
+                      unreadLabel
+                        ? `${channel.name} channel, ${unreadLabel} unread`
+                        : `${channel.name} channel`
+                    }
                     aria-current={isActive ? "true" : undefined}
                     className={cn(
-                      "body-sm-medium flex min-h-9 w-full items-center rounded-lg px-2.5 text-left transition-colors",
+                      "body-sm-medium flex min-h-9 w-full items-center gap-2 rounded-lg px-2.5 text-left transition-colors",
                       FOCUS_RING_CLASSES,
                       isActive ? ACTIVE_ITEM_CLASSES : INACTIVE_CHANNEL_CLASSES,
                     )}
                   >
-                    <span className="truncate">{channel.name}#</span>
+                    <span className="min-w-0 flex-1 truncate">
+                      {channel.name}#
+                    </span>
+
+                    {unreadLabel ? (
+                      <span
+                        aria-hidden="true"
+                        className="body-xs-medium inline-flex min-w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 px-1.5 py-0.5 text-white"
+                      >
+                        {unreadLabel}
+                      </span>
+                    ) : null}
                   </button>
                 </li>
               );
@@ -99,13 +131,18 @@ export function MessagesSidebar({
           <ul className="flex flex-col gap-1">
             {directMessages.map((conversation) => {
               const isActive = conversation.id === activeConversationId;
+              const unreadLabel = formatUnreadCount(conversation.unreadCount);
 
               return (
                 <li key={conversation.id}>
                   <button
                     type="button"
                     onClick={() => onSelectConversation(conversation.id)}
-                    aria-label={`Direct message with ${conversation.name}`}
+                    aria-label={
+                      unreadLabel
+                        ? `Direct message with ${conversation.name}, ${unreadLabel} unread`
+                        : `Direct message with ${conversation.name}`
+                    }
                     aria-current={isActive ? "true" : undefined}
                     className={cn(
                       "body-sm-medium flex min-h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left transition-colors",
@@ -122,6 +159,15 @@ export function MessagesSidebar({
                     <span className="min-w-0 flex-1 truncate">
                       {conversation.name}
                     </span>
+
+                    {unreadLabel ? (
+                      <span
+                        aria-hidden="true"
+                        className="body-xs-medium inline-flex min-w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 px-1.5 py-0.5 text-white"
+                      >
+                        {unreadLabel}
+                      </span>
+                    ) : null}
                   </button>
                 </li>
               );

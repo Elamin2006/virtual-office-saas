@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, RefreshCw } from "lucide-react";
 
 import { MessagesComposer } from "@/features/messages/components/messages-composer";
 import { MessagesMessageList } from "@/features/messages/components/messages-message-list";
@@ -15,9 +15,16 @@ const FOCUS_RING_CLASSES =
 
 interface MessagesChatPanelProps {
   conversation: MessageConversation;
-  onSendMessage: (body: string) => void;
+  onSendMessage: (body: string) => Promise<void> | void;
   onBack: () => void;
   className?: string;
+  mode?: "demo" | "live";
+  isMessagesLoading?: boolean;
+  messagesErrorMessage?: string | null;
+  onRetryMessages?: () => void;
+  isRefreshingMessages?: boolean;
+  isSending?: boolean;
+  sendErrorMessage?: string | null;
 }
 
 export function MessagesChatPanel({
@@ -25,6 +32,13 @@ export function MessagesChatPanel({
   onSendMessage,
   onBack,
   className,
+  mode = "demo",
+  isMessagesLoading = false,
+  messagesErrorMessage = null,
+  onRetryMessages,
+  isRefreshingMessages = false,
+  isSending = false,
+  sendErrorMessage = null,
 }: MessagesChatPanelProps) {
   const title = getConversationTitle(conversation);
 
@@ -50,17 +64,48 @@ export function MessagesChatPanel({
           {title}
         </h2>
 
-        <span className="body-xs-regular hidden shrink-0 text-muted-foreground sm:inline">
-          Demo only · messages are not sent
-        </span>
+        {mode === "demo" ? (
+          <span className="body-xs-regular hidden shrink-0 text-muted-foreground sm:inline">
+            Demo only · messages are not sent
+          </span>
+        ) : onRetryMessages ? (
+          <button
+            type="button"
+            onClick={onRetryMessages}
+            disabled={isMessagesLoading || isRefreshingMessages}
+            aria-label="Refresh messages"
+            title="Refresh messages"
+            className={cn(
+              "inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-60",
+              FOCUS_RING_CLASSES,
+            )}
+          >
+            <RefreshCw
+              aria-hidden="true"
+              className={cn(
+                "size-4",
+                (isMessagesLoading || isRefreshingMessages) && "animate-spin",
+              )}
+            />
+          </button>
+        ) : null}
       </header>
 
-      <MessagesMessageList conversation={conversation} />
+      <MessagesMessageList
+        conversation={conversation}
+        mode={mode}
+        isLoading={isMessagesLoading}
+        errorMessage={messagesErrorMessage}
+        onRetry={onRetryMessages}
+        isRetrying={isRefreshingMessages}
+      />
 
       <MessagesComposer
         key={conversation.id}
         conversationTitle={title}
         onSendMessage={onSendMessage}
+        isSending={isSending}
+        errorMessage={sendErrorMessage}
       />
     </section>
   );

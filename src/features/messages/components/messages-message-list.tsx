@@ -3,6 +3,8 @@
 import { MessagesSquare } from "lucide-react";
 import { useEffect, useRef } from "react";
 
+import { Skeleton } from "@/components/ui/skeleton";
+import { DashboardErrorState } from "@/features/dashboard/components/dashboard-state";
 import { MessagesAvatar } from "@/features/messages/components/messages-avatar";
 import {
   getConversationTitle,
@@ -13,10 +15,20 @@ import { cn } from "@/lib/utils";
 
 interface MessagesMessageListProps {
   conversation: MessageConversation;
+  mode?: "demo" | "live";
+  isLoading?: boolean;
+  errorMessage?: string | null;
+  onRetry?: () => void;
+  isRetrying?: boolean;
 }
 
 export function MessagesMessageList({
   conversation,
+  mode = "demo",
+  isLoading = false,
+  errorMessage = null,
+  onRetry,
+  isRetrying = false,
 }: MessagesMessageListProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -31,6 +43,45 @@ export function MessagesMessageList({
     }
   }, [conversation.id, messageCount]);
 
+  if (isLoading) {
+    return (
+      <div
+        aria-label="Loading messages"
+        aria-busy="true"
+        className="min-h-0 flex-1 space-y-6 overflow-hidden px-4 py-5 sm:px-5"
+      >
+        {Array.from({ length: 3 }, (_, index) => (
+          <div key={index} className="flex items-start gap-3">
+            <Skeleton className="size-8 shrink-0 rounded-full" />
+
+            <div className="flex-1 space-y-2">
+              <Skeleton className="h-4 w-36 max-w-full" />
+              <Skeleton className="h-10 w-full max-w-[26rem] rounded-2xl" />
+            </div>
+          </div>
+        ))}
+
+        <div className="flex justify-end">
+          <Skeleton className="h-10 w-64 max-w-[70%] rounded-2xl" />
+        </div>
+      </div>
+    );
+  }
+
+  if (errorMessage) {
+    return (
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-5">
+        <DashboardErrorState
+          compact
+          title="Could not load messages"
+          message={errorMessage}
+          onRetry={onRetry}
+          isRetrying={isRetrying}
+        />
+      </div>
+    );
+  }
+
   if (messageCount === 0) {
     return (
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 px-6 py-10 text-center">
@@ -44,8 +95,9 @@ export function MessagesMessageList({
         </p>
 
         <p className="body-sm-regular max-w-sm text-muted-foreground">
-          Start the conversation. Messages in this demo stay in this browser tab
-          and are not sent.
+          {mode === "live"
+            ? "Start the conversation. Your message will be sent to this conversation."
+            : "Start the conversation. Messages in this demo stay in this browser tab and are not sent."}
         </p>
       </div>
     );
@@ -74,7 +126,7 @@ export function MessagesMessageList({
 }
 
 interface MessageBubbleProps {
-  message: MessageItem;
+  message: MessageItem & { dateTime?: string };
 }
 
 function MessageBubble({ message }: MessageBubbleProps) {
@@ -99,7 +151,7 @@ function MessageBubble({ message }: MessageBubbleProps) {
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-baseline gap-x-2">
           <time
-            dateTime={message.time}
+            dateTime={message.dateTime ?? message.time}
             className="body-sm-regular text-muted-foreground"
           >
             {message.time}
