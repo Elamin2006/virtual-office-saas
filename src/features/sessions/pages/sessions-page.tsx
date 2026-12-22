@@ -1,73 +1,82 @@
 "use client";
 
-import { useState } from "react";
-
 import { SchedulePageHeader } from "@/components/shared/schedule-page-header";
-import { SessionsList } from "@/features/sessions/components/sessions-list";
-import { SessionsRangeToggle } from "@/features/sessions/components/sessions-range-toggle";
-import {
-  SESSIONS_BY_RANGE,
-  SESSIONS_RANGE_META,
-  type SessionItem,
-  type SessionsRangeValue,
-} from "@/features/sessions/data/sessions-mock";
+import { useDashboardContext } from "@/features/dashboard/hooks/use-dashboard-context";
+import { SchedulesErrorState } from "@/features/schedules/components/schedules-error-state";
+import { getSessionsLoadErrorMessage } from "@/features/schedules/lib/schedule-display";
+import { SessionsSkeleton } from "@/features/sessions/components/sessions-skeleton";
+import { LiveSessionsPage } from "@/features/sessions/pages/live-sessions-page";
+import { SessionsDemoPage } from "@/features/sessions/pages/sessions-demo-page";
+import { usePermissions } from "@/hooks/use-permissions";
+import { isApiError } from "@/lib/api/errors";
+import { PERMISSIONS } from "@/lib/authorization/permissions";
 
 export function SessionsPage() {
-  const [range, setRange] = useState<SessionsRangeValue>("this-week");
-  const [demoNotice, setDemoNotice] = useState<string | null>(null);
+  const dashboard = useDashboardContext();
+  const { hasPermission } = usePermissions();
+  const canFilterMembers = hasPermission(PERMISSIONS.SCHEDULES_MANAGE);
 
-  const rangeMeta = SESSIONS_RANGE_META[range];
-  const sessions = SESSIONS_BY_RANGE[range];
-
-  function handleRangeChange(nextRange: SessionsRangeValue) {
-    setRange(nextRange);
-    setDemoNotice(null);
+  if (dashboard.isDemoSession) {
+    return <SessionsDemoPage />;
   }
 
-  function handleOpenRecording(session: SessionItem) {
-    setDemoNotice(
-      `Demo only: the recording for "${session.title}" (${session.dayLabel}) was not opened. No recording storage is connected.`,
+  if (dashboard.isPending) {
+    return <SessionsSkeleton />;
+  }
+
+  if (dashboard.isError) {
+    const error = dashboard.error;
+    const isUnauthorized = isApiError(error) && error.status === 401;
+    const isForbidden = isApiError(error) && error.status === 403;
+
+    return (
+      <div className="flex w-full flex-col gap-5">
+        <SchedulePageHeader
+          title="My sessions"
+          description="View your scheduled sessions and recordings."
+        />
+
+        <SchedulesErrorState
+          title={
+            isUnauthorized
+              ? "Session expired"
+              : isForbidden
+                ? "Access denied"
+                : "Unable to load sessions"
+          }
+          message={getSessionsLoadErrorMessage(error)}
+          isUnauthorized={isUnauthorized}
+          onRetry={() => void dashboard.refetch()}
+          isRetrying={dashboard.isFetching}
+        />
+      </div>
     );
   }
 
-  function handleJoin(session: SessionItem) {
-    setDemoNotice(
-      `Demo only: "${session.title}" (${session.dayLabel}) was not started. No session was joined and no attendance was recorded.`,
-    );
-  }
+  if (!dashboard.organization || !dashboard.organizationId) {
+    return (
+      <div className="flex w-full flex-col gap-5">
+        <SchedulePageHeader
+          title="My sessions"
+          description="View your scheduled sessions and recordings."
+        />
 
-  function handleOpenDetails(session: SessionItem) {
-    setDemoNotice(
-      `Demo only: details for "${session.title}" (${session.dayLabel}) are not available yet.`,
+        <SchedulesErrorState
+          title="No active organization"
+          message="Your account does not have an active organization membership, so scheduled sessions can't be loaded."
+        />
+      </div>
     );
   }
 
   return (
-    <div className="flex w-full flex-col gap-5">
-      <SchedulePageHeader
-        title="My sessions"
-        description={rangeMeta.description}
-        actions={
-          <SessionsRangeToggle value={range} onChange={handleRangeChange} />
-        }
-      />
-
-      {demoNotice ? (
-        <p
-          role="status"
-          className="body-xs-regular rounded-lg border border-border bg-card px-3.5 py-2.5 text-muted-foreground"
-        >
-          {demoNotice}
-        </p>
-      ) : null}
-
-      <SessionsList
-        sessions={sessions}
-        ariaLabel={`${rangeMeta.label} sessions`}
-        onOpenRecording={handleOpenRecording}
-        onJoin={handleJoin}
-        onOpenDetails={handleOpenDetails}
-      />
-    </div>
+    <LiveSessionsPage
+      key={dashboard.organizationId}
+      organizationId={dashboard.organizationId}
+      organizationName={dashboard.organization.name}
+      timeZone={dashboard.timeZone}
+      todayDate={dashboard.todayDate}
+      canFilterMembers={canFilterMembers}
+    />
   );
 }
