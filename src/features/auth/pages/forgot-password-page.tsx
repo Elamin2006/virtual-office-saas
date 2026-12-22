@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -10,8 +9,8 @@ import { useForm } from "react-hook-form";
 
 import { PATHS } from "@/lib/paths";
 import { Button } from "@/components/ui/button";
-import { requestPasswordResetCode } from "@/features/auth/action/auth-actions";
 import { PhoneNumberField } from "@/features/auth/components/phone-number-field";
+import { useRequestPasswordResetCode } from "@/features/auth/hooks/use-password-reset";
 import { savePasswordResetTarget } from "@/features/auth/lib/password-reset-session";
 import { buildInternationalPhone } from "@/features/auth/lib/phone";
 import {
@@ -34,12 +33,11 @@ export default function ForgotPasswordPage() {
     },
   });
 
-  const requestMutation = useMutation({
-    mutationFn: requestPasswordResetCode,
+  const requestMutation = useRequestPasswordResetCode({
     onSuccess: (_message, variables) => {
       savePasswordResetTarget({
         phone: variables.phone,
-        country: variables.country as PhoneFormValues["countryCode"],
+        country: variables.country,
       });
 
       router.push(PATHS.verifyOtp);

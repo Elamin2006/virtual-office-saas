@@ -421,6 +421,7 @@ export function LiveVirtualOffice({
               workspaceId={effectiveWorkspaceId}
               rooms={workspaceQuery.data.rooms ?? []}
               canHostMeetings={canHostMeetings}
+              canRecord={canHostMeetings}
               timeZone={timeZone}
             />
 

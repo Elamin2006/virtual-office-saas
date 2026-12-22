@@ -18,14 +18,23 @@ import {
   type ChangeDriveFolderFormValues,
 } from "@/features/recordings/schemas/change-drive-folder.schema";
 
+const DEFAULT_DESCRIPTION =
+  "Choose the organization folder where finished recordings upload. Files already in Drive stay in their current folder. Demo only — no Drive folder is changed.";
+
 interface ChangeDriveFolderDialogProps {
   initialFolderPath: string;
+  description?: string;
+  errorMessage?: string | null;
+  isPending?: boolean;
   onClose: () => void;
-  onSaved: (folderPath: string) => void;
+  onSaved: (folderPath: string) => void | Promise<void>;
 }
 
 export function ChangeDriveFolderDialog({
   initialFolderPath,
+  description = DEFAULT_DESCRIPTION,
+  errorMessage = null,
+  isPending = false,
   onClose,
   onSaved,
 }: ChangeDriveFolderDialogProps) {
@@ -35,25 +44,21 @@ export function ChangeDriveFolderDialog({
   });
 
   const folderPathId = useId();
+  const isBusy = form.formState.isSubmitting || isPending;
 
   function handleOpenChange(open: boolean) {
-    if (!open) {
+    if (!open && !isBusy) {
       onClose();
     }
   }
 
-  function onSubmit(values: ChangeDriveFolderFormValues) {
+  async function onSubmit(values: ChangeDriveFolderFormValues) {
     const normalizedPath = values.folderPath
       .split("/")
       .map((segment) => segment.trim())
       .join(" / ");
 
-    // Frontend demonstration only. No API request is performed and nothing is saved.
-    console.info("Drive folder validated (demo only).", {
-      folderPath: normalizedPath,
-    });
-
-    onSaved(normalizedPath);
+    await onSaved(normalizedPath);
   }
 
   return (
@@ -63,9 +68,7 @@ export function ChangeDriveFolderDialog({
           <DialogTitle>Change Drive folder</DialogTitle>
 
           <DialogDescription className="mt-1.5">
-            Choose the organization folder where finished recordings upload.
-            Files already in Drive stay in their current folder. Demo only — no
-            Drive folder is changed.
+            {description}
           </DialogDescription>
 
           <Controller
@@ -101,12 +104,22 @@ export function ChangeDriveFolderDialog({
             )}
           />
 
+          {errorMessage ? (
+            <p
+              role="alert"
+              className="body-sm-medium mt-4 rounded-lg bg-destructive/10 px-3.5 py-3 text-destructive"
+            >
+              {errorMessage}
+            </p>
+          ) : null}
+
           <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5">
             <Button
               type="button"
               variant="outline"
               size="48"
               onClick={onClose}
+              disabled={isBusy}
               className="h-10! w-auto! rounded-lg border-border px-5 text-base! font-medium! text-foreground! disabled:text-muted-foreground!"
             >
               Cancel
@@ -115,10 +128,11 @@ export function ChangeDriveFolderDialog({
             <Button
               type="submit"
               size="48"
-              disabled={form.formState.isSubmitting}
+              disabled={isBusy}
+              aria-busy={isBusy}
               className="h-10! w-auto! rounded-lg px-5 text-base! font-medium!"
             >
-              Save folder
+              {isBusy ? "Saving…" : "Save folder"}
             </Button>
           </div>
         </form>

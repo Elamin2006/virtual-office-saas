@@ -1,152 +1,90 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense } from "react";
 
-import { ChangeDriveFolderDialog } from "@/features/recordings/components/change-drive-folder-dialog";
-import { DisconnectDriveDialog } from "@/features/recordings/components/disconnect-drive-dialog";
-import { DriveConnectionCard } from "@/features/recordings/components/drive-connection-card";
+import { DashboardErrorState } from "@/features/dashboard/components/dashboard-state";
+import { useDashboardContext } from "@/features/dashboard/hooks/use-dashboard-context";
 import { RecordingsPageHeader } from "@/features/recordings/components/recordings-page-header";
-import { RecordingsTable } from "@/features/recordings/components/recordings-table";
-import {
-  RECORDINGS_DEMO_DRIVE_CONNECTION,
-  RECORDINGS_DEMO_ROWS,
-  type DriveConnectionState,
-  type RecordingRow,
-} from "@/features/recordings/data/recordings-mock";
+import { RecordingsSkeleton } from "@/features/recordings/components/recordings-skeleton";
+import { getRecordingsErrorMessage } from "@/features/recordings/lib/recordings-display";
+import { LiveRecordingsPage } from "@/features/recordings/pages/live-recordings-page";
+import { RecordingsDemoPage } from "@/features/recordings/pages/recordings-demo-page";
+import { usePermissions } from "@/hooks/use-permissions";
+import { isApiError } from "@/lib/api/errors";
+import { PERMISSIONS, ROLES } from "@/lib/authorization/permissions";
 
 export function RecordingsPage() {
-  const [connection, setConnection] = useState<DriveConnectionState>(
-    RECORDINGS_DEMO_DRIVE_CONNECTION,
-  );
+  const dashboard = useDashboardContext();
+  const { hasPermission, role } = usePermissions();
+  const canManageDrive = hasPermission(PERMISSIONS.DRIVE_MANAGE);
+  const canManageRecordings = role === ROLES.ORGANIZATION_ADMIN;
 
-  const [rows, setRows] = useState<RecordingRow[]>(() => [
-    ...RECORDINGS_DEMO_ROWS,
-  ]);
-
-  const [isChangeFolderOpen, setIsChangeFolderOpen] = useState(false);
-  const [isDisconnectOpen, setIsDisconnectOpen] = useState(false);
-  const [demoNotice, setDemoNotice] = useState<string | null>(null);
-
-  const isDriveConnected = connection.status === "connected";
-
-  function openChangeFolderDialog() {
-    setDemoNotice(null);
-    setIsChangeFolderOpen(true);
+  if (dashboard.isDemoSession) {
+    return <RecordingsDemoPage />;
   }
 
-  function handleFolderSaved(folderPath: string) {
-    setConnection((current) => ({ ...current, folderPath }));
-    setIsChangeFolderOpen(false);
+  if (dashboard.isPending) {
+    return <RecordingsSkeleton />;
+  }
 
-    setDemoNotice(
-      "Demo only: the destination folder changed locally. No Google Drive folder was changed.",
+  if (dashboard.isError) {
+    const error = dashboard.error;
+    const isUnauthorized = isApiError(error) && error.status === 401;
+    const isForbidden = isApiError(error) && error.status === 403;
+
+    return (
+      <div className="flex w-full flex-col gap-5">
+        <RecordingsPageHeader
+          title="Recordings"
+          description="Finished recordings upload to Google Drive automatically."
+        />
+
+        <DashboardErrorState
+          title={
+            isUnauthorized
+              ? "Session expired"
+              : isForbidden
+                ? "Access denied"
+                : "Unable to load recordings"
+          }
+          message={getRecordingsErrorMessage(
+            error,
+            "Check your connection and try again.",
+          )}
+          onRetry={() => void dashboard.refetch()}
+          isRetrying={dashboard.isFetching}
+        />
+      </div>
     );
   }
 
-  function openDisconnectDialog() {
-    setDemoNotice(null);
-    setIsDisconnectOpen(true);
-  }
+  if (!dashboard.organization || !dashboard.organizationId) {
+    return (
+      <div className="flex w-full flex-col gap-5">
+        <RecordingsPageHeader
+          title="Recordings"
+          description="Finished recordings upload to Google Drive automatically."
+        />
 
-  function handleDisconnectConfirm() {
-    setConnection((current) => ({ ...current, status: "disconnected" }));
-    setIsDisconnectOpen(false);
-
-    setDemoNotice(
-      "Demo only: Google Drive is disconnected locally. No OAuth grant was revoked.",
-    );
-  }
-
-  function handleReconnect() {
-    setConnection((current) => ({ ...current, status: "connected" }));
-
-    setDemoNotice(
-      "Demo only: Google Drive is reconnected locally. No OAuth flow was started.",
-    );
-  }
-
-  function handleOpenInDrive(row: RecordingRow) {
-    setDemoNotice(
-      `Demo only: "${row.sessionName}" was not opened in Google Drive. No Drive account is connected.`,
-    );
-  }
-
-  function handleRetryUpload(row: RecordingRow) {
-    if (!isDriveConnected) {
-      setDemoNotice(
-        `Reconnect Google Drive before retrying "${row.sessionName}". Demo only — no upload was queued.`,
-      );
-
-      return;
-    }
-
-    setRows((current) =>
-      current.map((item) =>
-        item.id === row.id
-          ? {
-              ...item,
-              status: "retrying",
-              progressPercent: 8,
-              retryNote: "Attempt 1 of 5, next in 30s",
-              errorMessage: undefined,
-            }
-          : item,
-      ),
-    );
-
-    setDemoNotice(
-      `Demo only: retrying "${row.sessionName}" was simulated locally. No upload was queued.`,
+        <DashboardErrorState
+          title="No active organization"
+          message="Your account does not have an active organization membership, so recordings can't be loaded."
+        />
+      </div>
     );
   }
 
   return (
-    <div className="flex w-full flex-col gap-5">
-      <RecordingsPageHeader
-        title="Recordings"
-        description="Finished recordings upload to Google Drive automatically."
+    <Suspense fallback={<RecordingsSkeleton />}>
+      <LiveRecordingsPage
+        key={dashboard.organizationId}
+        organizationId={dashboard.organizationId}
+        organizationName={dashboard.organization.name}
+        timeZone={dashboard.timeZone}
+        activeMembershipId={dashboard.activeMembershipId}
+        canManageDrive={canManageDrive}
+        canManageRecordings={canManageRecordings}
       />
-
-      {demoNotice ? (
-        <p
-          role="status"
-          className="body-xs-regular rounded-lg border border-border bg-card px-3.5 py-2.5 text-muted-foreground"
-        >
-          {demoNotice}
-        </p>
-      ) : null}
-
-      <DriveConnectionCard
-        connection={connection}
-        onChangeFolder={openChangeFolderDialog}
-        onDisconnect={openDisconnectDialog}
-        onReconnect={handleReconnect}
-      />
-
-      <section
-        aria-label="Recording upload history"
-        className="rounded-2xl border border-border bg-card p-4 sm:p-6"
-      >
-        <RecordingsTable
-          rows={rows}
-          onOpenInDrive={handleOpenInDrive}
-          onRetryUpload={handleRetryUpload}
-        />
-      </section>
-
-      {isChangeFolderOpen ? (
-        <ChangeDriveFolderDialog
-          initialFolderPath={connection.folderPath}
-          onClose={() => setIsChangeFolderOpen(false)}
-          onSaved={handleFolderSaved}
-        />
-      ) : null}
-
-      {isDisconnectOpen ? (
-        <DisconnectDriveDialog
-          onClose={() => setIsDisconnectOpen(false)}
-          onConfirm={handleDisconnectConfirm}
-        />
-      ) : null}
-    </div>
+    </Suspense>
   );
 }

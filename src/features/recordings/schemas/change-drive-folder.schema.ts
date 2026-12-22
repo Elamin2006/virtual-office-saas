@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const MAX_FOLDER_PATH_LENGTH = 200;
+const MAX_FOLDER_PATH_LENGTH = 120;
 
 export const changeDriveFolderSchema = z.object({
   folderPath: z
