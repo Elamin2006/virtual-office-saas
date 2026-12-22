@@ -12,6 +12,7 @@ import {
   Settings,
   ShieldPlus,
   SquarePen,
+  UserRound,
   Users,
   UsersRound,
   Video,
@@ -165,6 +166,12 @@ const SIDEBAR_NAVIGATION: Record<
           permission: PERMISSIONS.DASHBOARD_VIEW,
         },
         {
+          label: "Profile & organization",
+          href: "/dashboard/profile",
+          icon: UserRound,
+          permission: PERMISSIONS.DASHBOARD_VIEW,
+        },
+        {
           label: "Active sessions",
           href: "/dashboard/account-sessions",
           icon: MonitorSmartphone,
@@ -248,6 +255,12 @@ const SIDEBAR_NAVIGATION: Record<
           permission: PERMISSIONS.DASHBOARD_VIEW,
         },
         {
+          label: "Profile & organization",
+          href: "/dashboard/profile",
+          icon: UserRound,
+          permission: PERMISSIONS.DASHBOARD_VIEW,
+        },
+        {
           label: "Active sessions",
           href: "/dashboard/account-sessions",
           icon: MonitorSmartphone,
@@ -318,6 +331,12 @@ const SIDEBAR_NAVIGATION: Record<
           permission: PERMISSIONS.DASHBOARD_VIEW,
         },
         {
+          label: "Profile & organization",
+          href: "/dashboard/profile",
+          icon: UserRound,
+          permission: PERMISSIONS.DASHBOARD_VIEW,
+        },
+        {
           label: "Active sessions",
           href: "/dashboard/account-sessions",
           icon: MonitorSmartphone,
@@ -354,6 +373,12 @@ const SIDEBAR_NAVIGATION: Record<
           label: "Preferences",
           href: "/dashboard/preferences",
           icon: Settings,
+          permission: PERMISSIONS.DASHBOARD_VIEW,
+        },
+        {
+          label: "Profile & organization",
+          href: "/dashboard/profile",
+          icon: UserRound,
           permission: PERMISSIONS.DASHBOARD_VIEW,
         },
         {

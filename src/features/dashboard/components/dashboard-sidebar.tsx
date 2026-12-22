@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ChevronsUpDown, LogOut, PanelLeft, X } from "lucide-react";
+import { Building2, ChevronRight, LogOut, PanelLeft, X } from "lucide-react";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -12,7 +12,6 @@ import logoMark from "@/assets/images/Mark.png";
 
 import {
   DASHBOARD_SIDEBAR_DRIVE_CONNECTION,
-  DASHBOARD_SIDEBAR_WORKSPACE,
   getDashboardSidebarDriveDescription,
   type DashboardSidebarBadgeKey,
 } from "@/features/dashboard/data/dashboard-sidebar-mock";
@@ -23,6 +22,8 @@ import type {
 } from "@/features/dashboard/hooks/use-dashboard-navigation";
 
 import { useDashboardNavigation } from "@/features/dashboard/hooks/use-dashboard-navigation";
+import { useProfileIdentity } from "@/features/profile/hooks/use-profile-identity";
+import { ROLES } from "@/lib/authorization/permissions";
 
 import {
   Sheet,
@@ -73,16 +74,19 @@ export function DashboardSidebar({ className }: DashboardSidebarProps) {
   const { roleLabel, visibleSections, isActive, getBadgeCount } =
     useDashboardNavigation();
 
-  const authUser = useAppSelector((state) => state.auth.user);
-
-  const authorizationUser = useAppSelector(
-    (state) => state.authorization.session?.user,
-  );
-
-  const user = authUser ?? authorizationUser ?? null;
+  const {
+    displayName: identityDisplayName,
+    organizationName,
+    profile,
+    roleLabel: profileRoleLabel,
+  } = useProfileIdentity();
 
   const authorizationSource = useAppSelector(
     (state) => state.authorization.source,
+  );
+
+  const authorizationRole = useAppSelector(
+    (state) => state.authorization.session?.role ?? null,
   );
 
   const queryClient = useQueryClient();
@@ -91,9 +95,17 @@ export function DashboardSidebar({ className }: DashboardSidebarProps) {
     mutationFn: logoutRequest,
   });
 
-  const displayName = user?.name?.trim() || "Cirvo member";
+  const displayName = identityDisplayName;
 
   const initials = getInitials(displayName);
+
+  const resolvedRoleLabel = profileRoleLabel ?? roleLabel;
+
+  const isPlatformAdmin =
+    Boolean(profile?.isPlatformAdmin) ||
+    authorizationRole === ROLES.PLATFORM_SUPER_ADMIN;
+
+  const organizationTimezone = profile?.organization?.timezone ?? null;
 
   function handleLogout() {
     setIsMobileOpen(false);
@@ -133,7 +145,13 @@ export function DashboardSidebar({ className }: DashboardSidebarProps) {
       >
         <SidebarBrand onClose={onClose} />
 
-        <WorkspaceSwitcher roleLabel={roleLabel} />
+        <WorkspaceSwitcher
+          organizationName={organizationName}
+          timezone={organizationTimezone}
+          roleLabel={resolvedRoleLabel}
+          isPlatformAdmin={isPlatformAdmin}
+          onNavigate={onClose}
+        />
 
         <nav aria-label="Main navigation" className="flex-1 px-4 pb-2">
           {visibleSections.map((section, index) => (
@@ -150,13 +168,13 @@ export function DashboardSidebar({ className }: DashboardSidebarProps) {
 
         <div className="mt-auto space-y-5 pt-4 pb-7">
           <DriveConnectionCard
-            workspaceName={DASHBOARD_SIDEBAR_WORKSPACE.name}
+            workspaceName={organizationName ?? "your organization"}
           />
 
           <SidebarUserFooter
             displayName={displayName}
             initials={initials}
-            roleLabel={roleLabel}
+            roleLabel={resolvedRoleLabel}
             onLogout={handleLogout}
           />
         </div>
@@ -290,38 +308,70 @@ function SidebarBrand({ onClose }: SidebarBrandProps) {
 }
 
 interface WorkspaceSwitcherProps {
+  organizationName: string | null;
+  timezone: string | null;
   roleLabel: string;
+  isPlatformAdmin: boolean;
+  onNavigate?: () => void;
 }
 
-function WorkspaceSwitcher({ roleLabel }: WorkspaceSwitcherProps) {
-  const workspaceInitial = DASHBOARD_SIDEBAR_WORKSPACE.name
-    .charAt(0)
-    .toUpperCase();
+function WorkspaceSwitcher({
+  organizationName,
+  timezone,
+  roleLabel,
+  isPlatformAdmin,
+  onNavigate,
+}: WorkspaceSwitcherProps) {
+  const isPlatformAdminWithoutOrganization =
+    !organizationName && isPlatformAdmin;
+
+  const workspaceName =
+    organizationName ??
+    (isPlatformAdminWithoutOrganization
+      ? "Platform administration"
+      : "No active organization");
+
+  const workspaceMeta =
+    organizationName && timezone ? `${roleLabel} · ${timezone}` : roleLabel;
+
+  const workspaceInitial = organizationName?.trim().charAt(0).toUpperCase();
 
   return (
-    <div className="mx-4 mb-3.5 flex items-center gap-2.5 rounded-xl border border-gray-300 bg-card px-3 py-2.5 dark:border-border">
+    <Link
+      href={`${PATHS.dashboard}/profile`}
+      onClick={onNavigate}
+      aria-label="View profile and organization"
+      className={cn(
+        "mx-4 mb-3.5 flex items-center gap-2.5 rounded-xl border border-gray-300 bg-card px-3 py-2.5 transition-colors hover:bg-muted/60 dark:border-border",
+        FOCUS_RING_CLASSES,
+      )}
+    >
       <span
         aria-hidden="true"
         className="body-sm-medium flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--form-focus-shadow)] text-[var(--action-primary-default)] dark:bg-violet-500/20 dark:text-violet-200"
       >
-        {workspaceInitial}
+        {workspaceInitial ? (
+          workspaceInitial
+        ) : (
+          <Building2 className="size-4" />
+        )}
       </span>
 
       <div className="min-w-0 flex-1">
         <p className="body-sm-medium truncate font-semibold text-foreground">
-          {DASHBOARD_SIDEBAR_WORKSPACE.name}
+          {workspaceName}
         </p>
 
         <p className="body-xs-regular truncate text-muted-foreground">
-          {roleLabel} · {DASHBOARD_SIDEBAR_WORKSPACE.timezone}
+          {workspaceMeta}
         </p>
       </div>
 
-      <ChevronsUpDown
+      <ChevronRight
         aria-hidden="true"
         className="size-4 shrink-0 text-muted-foreground"
       />
-    </div>
+    </Link>
   );
 }
 

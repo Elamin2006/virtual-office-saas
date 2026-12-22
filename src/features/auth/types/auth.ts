@@ -6,6 +6,12 @@ export type MembershipStatus =
   | "suspended"
   | "deactivated";
 
+export type OrganizationStatus =
+  | "active"
+  | "suspended"
+  | "pending"
+  | "rejected";
+
 export type StudentCountRange = "1-20" | "21-50" | "51-200" | "201+";
 
 export interface AuthAvatar {
@@ -16,21 +22,64 @@ export interface AuthAvatar {
   hair_color: string;
 }
 
+export interface AuthOrganizationRules {
+  idle_tracking?: boolean;
+  breaks_allowed?: boolean;
+  mentor_lateness_alerts?: boolean;
+  recording_consent_notice?: boolean;
+  two_factor_required?: boolean;
+}
+
+export interface AuthOrganizationContact {
+  name?: string | null;
+  phone?: string | null;
+}
+
 export interface AuthOrganization {
   id: string;
   name: string;
   slug: string;
   timezone: string;
-  status: string;
+  status: OrganizationStatus;
+  min_attendance_percent?: number | null;
+  rules?: AuthOrganizationRules | null;
+  settings?: Record<string, unknown>;
+  ai_transcripts_available?: boolean;
+  created_at?: string | null;
+  student_count?: number | string | null;
+  rejection_reason?: string | null;
+  contact?: AuthOrganizationContact | null;
+}
+
+export interface AuthTeam {
+  id: string;
+  name: string;
+}
+
+export interface AuthMembershipUser {
+  id: string;
+  name: string;
+  phone: string;
+  avatar: AuthAvatar;
 }
 
 export interface AuthMembership {
   id: string;
   role: OrgRole;
   status: MembershipStatus;
+  user?: AuthMembershipUser;
+  teams?: AuthTeam[];
+  mentors?: string | null;
+  last_seen_at?: string | null;
   sessions_revoked_at: string | null;
   organization: AuthOrganization;
   created_at: string;
+}
+
+export interface AuthSupportAccessGrant {
+  id: string;
+  expires_at: string;
+  organization: AuthOrganization;
 }
 
 export interface AuthUser {
@@ -43,7 +92,7 @@ export interface AuthUser {
   two_factor_required: boolean;
   avatar: AuthAvatar;
   memberships: AuthMembership[];
-  support_access: Record<string, unknown>[];
+  support_access: AuthSupportAccessGrant[];
 }
 
 export interface AuthSession {
