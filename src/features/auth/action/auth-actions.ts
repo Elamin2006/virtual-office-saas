@@ -5,9 +5,7 @@ import type {
   LoginPayload,
   LoginResult,
   MessageResponse,
-  PasswordResetCodePayload,
   RegisterCompanyPayload,
-  ResetPasswordPayload,
 } from "@/features/auth/types/auth";
 
 function isDataResponse(
@@ -53,34 +51,6 @@ export async function resendLoginCode(): Promise<string> {
 
 export async function logout(): Promise<void> {
   await apiRequest<null>("/auth/logout", { method: "POST" });
-}
-
-export async function requestPasswordResetCode(
-  payload: PasswordResetCodePayload,
-): Promise<string> {
-  const response = await apiRequest<MessageResponse>(
-    "/auth/password/code",
-    {
-      method: "POST",
-      body: payload,
-    },
-  );
-
-  return response.message;
-}
-
-export async function resetPassword(
-  payload: ResetPasswordPayload,
-): Promise<string> {
-  const response = await apiRequest<MessageResponse>(
-    "/auth/password/reset",
-    {
-      method: "POST",
-      body: payload,
-    },
-  );
-
-  return response.message;
 }
 
 export async function registerCompany(

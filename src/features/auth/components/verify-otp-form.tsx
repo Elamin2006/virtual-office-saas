@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -9,12 +8,12 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { PATHS } from "@/lib/paths";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError } from "@/components/ui/field";
-import {
-  requestPasswordResetCode,
-  resetPassword,
-} from "@/features/auth/action/auth-actions";
 import { OtpInput } from "@/features/auth/components/otp-input";
 import { PasswordField } from "@/features/auth/components/password-field";
+import {
+  useRequestPasswordResetCode,
+  useResetPassword,
+} from "@/features/auth/hooks/use-password-reset";
 import {
   clearPasswordResetTarget,
   readPasswordResetTarget,
@@ -75,8 +74,7 @@ export function VerifyOtpForm() {
     return () => window.clearTimeout(timeoutId);
   }, [resendSeconds]);
 
-  const resetMutation = useMutation({
-    mutationFn: resetPassword,
+  const resetMutation = useResetPassword({
     onSuccess: () => {
       clearPasswordResetTarget();
       router.replace(PATHS.passwordReset);
@@ -121,12 +119,7 @@ export function VerifyOtpForm() {
     },
   });
 
-  const resendMutation = useMutation({
-    mutationFn: (resetTarget: PasswordResetTarget) =>
-      requestPasswordResetCode({
-        phone: resetTarget.phone,
-        country: resetTarget.country,
-      }),
+  const resendMutation = useRequestPasswordResetCode({
     onSuccess: (message) => {
       setResendSeconds(RESEND_COOLDOWN_SECONDS);
       setStatusMessage(message || t("resetCodeSent"));
