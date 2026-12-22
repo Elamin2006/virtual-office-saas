@@ -1,171 +1,72 @@
 "use client";
 
-import { useState } from "react";
-
-import { MessagesChatPanel } from "@/features/messages/components/messages-chat-panel";
+import { DashboardErrorState } from "@/features/dashboard/components/dashboard-state";
+import { useDashboardContext } from "@/features/dashboard/hooks/use-dashboard-context";
+import { getMessagesErrorMessage } from "@/features/messages/lib/messages-view";
 import { MessagesPageHeader } from "@/features/messages/components/messages-page-header";
-import { MessagesSidebar } from "@/features/messages/components/messages-sidebar";
-import {
-  MESSAGES_DEMO_CONVERSATIONS,
-  type MessageAuthor,
-  type MessageConversation,
-  type MessageItem,
-} from "@/features/messages/data/messages-mock";
-import { cn } from "@/lib/utils";
-import { useAppSelector } from "@/stores/hooks";
-
-type MobilePane = "list" | "chat";
-
-const SELF_AVATAR_CLASSES = "bg-violet-600";
-
-function createInitialConversations(): MessageConversation[] {
-  return MESSAGES_DEMO_CONVERSATIONS.map((conversation) =>
-    conversation.kind === "direct"
-      ? { ...conversation, messages: [...conversation.messages] }
-      : { ...conversation, messages: [...conversation.messages] },
-  );
-}
-
-function appendMessage(
-  conversation: MessageConversation,
-  message: MessageItem,
-): MessageConversation {
-  return conversation.kind === "direct"
-    ? { ...conversation, messages: [...conversation.messages, message] }
-    : { ...conversation, messages: [...conversation.messages, message] };
-}
+import { MessagesSkeleton } from "@/features/messages/components/messages-skeleton";
+import { LiveMessagesPage } from "@/features/messages/pages/live-messages-page";
+import { MessagesDemoPage } from "@/features/messages/pages/messages-demo-page";
+import { isApiError } from "@/lib/api/errors";
 
 export function MessagesPage() {
-  const [conversations, setConversations] = useState<MessageConversation[]>(
-    createInitialConversations,
-  );
+  const dashboard = useDashboardContext();
 
-  const [activeConversationId, setActiveConversationId] = useState<string>(
-    () => MESSAGES_DEMO_CONVERSATIONS[0]?.id ?? "",
-  );
-
-  const [mobilePane, setMobilePane] = useState<MobilePane>("list");
-  const [statusMessage, setStatusMessage] = useState("");
-
-  const authUser = useAppSelector((state) => state.auth.user);
-
-  const authorizationUser = useAppSelector(
-    (state) => state.authorization.session?.user,
-  );
-
-  const signedInUser = authUser ?? authorizationUser ?? null;
-  const senderName = signedInUser?.name?.trim() || "Cirvo member";
-
-  const activeConversation =
-    conversations.find(
-      (conversation) => conversation.id === activeConversationId,
-    ) ?? conversations[0];
-
-  function handleSelectConversation(conversationId: string) {
-    setActiveConversationId(conversationId);
-    setMobilePane("chat");
+  if (dashboard.isDemoSession) {
+    return <MessagesDemoPage />;
   }
 
-  function handleSendMessage(body: string) {
-    if (!activeConversation) {
-      return;
-    }
+  if (dashboard.isPending) {
+    return <MessagesSkeleton />;
+  }
 
-    const author: MessageAuthor = {
-      id: "current-user",
-      name: senderName,
-      initials: getInitials(senderName),
-      avatarClassName: SELF_AVATAR_CLASSES,
-    };
+  if (dashboard.isError) {
+    const error = dashboard.error;
+    const isUnauthorized = isApiError(error) && error.status === 401;
+    const isForbidden = isApiError(error) && error.status === 403;
 
-    const nextMessage: MessageItem = {
-      id: `local-${Date.now()}`,
-      author,
-      time: formatMessageTime(new Date()),
-      body,
-      isOwn: true,
-    };
+    return (
+      <div className="flex w-full flex-col gap-5">
+        <MessagesPageHeader />
 
-    const targetConversationId = activeConversation.id;
-
-    setConversations((current) =>
-      current.map((conversation) =>
-        conversation.id === targetConversationId
-          ? appendMessage(conversation, nextMessage)
-          : conversation,
-      ),
+        <DashboardErrorState
+          title={
+            isUnauthorized
+              ? "Session expired"
+              : isForbidden
+                ? "Access denied"
+                : "Could not load messages"
+          }
+          message={getMessagesErrorMessage(
+            error,
+            "Check your connection and try again.",
+          )}
+          onRetry={() => void dashboard.refetch()}
+          isRetrying={dashboard.isFetching}
+        />
+      </div>
     );
+  }
 
-    setStatusMessage(
-      "Message added locally. Demo only — nothing was sent to other members.",
+  if (!dashboard.organization || !dashboard.organizationId) {
+    return (
+      <div className="flex w-full flex-col gap-5">
+        <MessagesPageHeader />
+
+        <DashboardErrorState
+          title="No active organization"
+          message="Your account does not have an active organization membership, so messages can't be loaded."
+        />
+      </div>
     );
   }
 
   return (
-    <div className="flex w-full flex-col gap-5">
-      <MessagesPageHeader />
-
-      <p role="status" aria-live="polite" className="sr-only">
-        {statusMessage}
-      </p>
-
-      <section
-        aria-label="Messages"
-        className="flex h-[calc(100dvh-20rem)] min-h-[540px] flex-col overflow-hidden rounded-2xl border border-border bg-card lg:h-[calc(100dvh-15.5rem)] lg:max-h-[780px] lg:flex-row"
-      >
-        {activeConversation ? (
-          <>
-            <MessagesSidebar
-              conversations={conversations}
-              activeConversationId={activeConversation.id}
-              onSelectConversation={handleSelectConversation}
-              className={cn(mobilePane === "chat" && "hidden lg:flex")}
-            />
-
-            <MessagesChatPanel
-              conversation={activeConversation}
-              onSendMessage={handleSendMessage}
-              onBack={() => setMobilePane("list")}
-              className={cn(mobilePane === "list" && "hidden lg:flex")}
-            />
-          </>
-        ) : (
-          <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 px-6 py-10 text-center">
-            <p className="body-md-medium font-semibold text-foreground">
-              No conversations yet
-            </p>
-
-            <p className="body-sm-regular max-w-sm text-muted-foreground">
-              Channels and direct messages will appear here when they are
-              available.
-            </p>
-          </div>
-        )}
-      </section>
-    </div>
+    <LiveMessagesPage
+      key={dashboard.organizationId}
+      organizationId={dashboard.organizationId}
+      activeMembershipId={dashboard.activeMembershipId}
+      timeZone={dashboard.timeZone}
+    />
   );
-}
-
-function getInitials(name: string): string {
-  const nameParts = name.trim().split(/\s+/).filter(Boolean);
-
-  if (nameParts.length === 0) {
-    return "CU";
-  }
-
-  if (nameParts.length === 1) {
-    return nameParts[0].slice(0, 2).toUpperCase();
-  }
-
-  const firstInitial = nameParts[0].charAt(0);
-  const lastInitial = nameParts[nameParts.length - 1].charAt(0);
-
-  return `${firstInitial}${lastInitial}`.toUpperCase();
-}
-
-function formatMessageTime(date: Date): string {
-  const hours = String(date.getHours()).padStart(2, "0");
-  const minutes = String(date.getMinutes()).padStart(2, "0");
-
-  return `${hours}:${minutes}`;
 }

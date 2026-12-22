@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, LogIn, Search } from "lucide-react";
+import { Bell, Check, CheckCheck, LogIn, Search } from "lucide-react";
 import Link from "next/link";
 import {
   Suspense,
@@ -10,23 +10,30 @@ import {
   useState,
   type FormEvent,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { Input } from "@/components/ui/input";
 import { ThemeToggleButton } from "@/components/shared/theme-toggle-button";
 import {
+  DashboardEmptyState,
+  DashboardErrorState,
+  DashboardListSkeleton,
+} from "@/features/dashboard/components/dashboard-state";
+import {
   getDashboardTopbarSessionStatus,
   getDashboardTopbarUnreadNotifications,
 } from "@/features/dashboard/data/dashboard-topbar-mock";
 import { useDashboardContext } from "@/features/dashboard/hooks/use-dashboard-context";
 import {
-  useMarkAllNotificationsRead,
+  useMarkNotificationsRead,
   useOrganizationNotifications,
   useScheduledSessions,
 } from "@/features/dashboard/hooks/use-dashboard-queries";
 import {
   formatClockTime,
+  formatShortDate,
   formatStartsIn,
   parseDateValue,
 } from "@/features/dashboard/lib/dashboard-formatters";
@@ -38,10 +45,13 @@ import {
   getSessionTitle,
 } from "@/features/dashboard/lib/dashboard-sessions";
 import { PERMISSIONS, ROLES, type Role } from "@/lib/authorization/permissions";
+import { isApiError } from "@/lib/api/errors";
 import { PATHS } from "@/lib/paths";
 import { cn } from "@/lib/utils";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useAppSelector } from "@/stores/hooks";
+
+const NOTIFICATIONS_PANEL_ID = "dashboard-notifications-panel";
 
 export type DashboardTopbarVariant = "admin" | "member";
 
@@ -124,6 +134,9 @@ export function DashboardTopbar({
   const { hasPermission } = usePermissions();
 
   const [areNotificationsRead, setAreNotificationsRead] = useState(false);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const notificationsContainerRef = useRef<HTMLDivElement>(null);
+  const notificationsButtonRef = useRef<HTMLButtonElement>(null);
 
   const dashboard = useDashboardContext();
   const isDemoSession = dashboard.isDemoSession;
@@ -146,8 +159,6 @@ export function DashboardTopbar({
     (role === ROLES.SENIOR_MENTOR || role === ROLES.STUDENT_MEMBER);
 
   const notificationsQuery = useOrganizationNotifications(liveOrganizationId);
-  const markAllNotificationsRead =
-    useMarkAllNotificationsRead(liveOrganizationId);
   const sessionsQuery = useScheduledSessions(liveOrganizationId, {
     from: shouldFetchOwnSessions ? dashboard.todayDate : "",
     to: shouldFetchOwnSessions ? dashboard.todayDate : "",
@@ -188,26 +199,49 @@ export function DashboardTopbar({
         : liveSessionStatus
       : sessionStatus;
 
+  const demoUnreadCount = areNotificationsRead
+    ? 0
+    : getDashboardTopbarUnreadNotifications(role);
   const unreadCount =
     unreadNotifications !== undefined
       ? unreadNotifications
       : isDemoSession
-        ? getDashboardTopbarUnreadNotifications(role)
+        ? demoUnreadCount
         : (notificationsQuery.data?.unread ?? 0);
 
   const canEnterOffice = hasPermission(PERMISSIONS.SESSIONS_JOIN);
 
-  function handleNotificationsClick() {
-    if (!liveOrganizationId) {
-      setAreNotificationsRead(true);
+  useEffect(() => {
+    if (!isNotificationsOpen) {
       return;
     }
 
-    if (markAllNotificationsRead.isPending) {
-      return;
+    function handlePointerDown(event: MouseEvent) {
+      const container = notificationsContainerRef.current;
+
+      if (container && !container.contains(event.target as Node)) {
+        setIsNotificationsOpen(false);
+      }
     }
 
-    markAllNotificationsRead.mutate(undefined);
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setIsNotificationsOpen(false);
+        notificationsButtonRef.current?.focus();
+      }
+    }
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isNotificationsOpen]);
+
+  function handleNotificationsToggle() {
+    setIsNotificationsOpen((current) => !current);
   }
 
   return (
@@ -246,25 +280,39 @@ export function DashboardTopbar({
 
           <ThemeToggleButton />
 
-          <TopbarIconButton
-            label={
-              unreadCount > 0
-                ? `Notifications, ${unreadCount} unread`
-                : "Notifications"
-            }
-            title={
-              liveOrganizationId && markAllNotificationsRead.isError
-                ? "Could not mark notifications as read. Try again."
-                : undefined
-            }
-            showIndicator={!areNotificationsRead && unreadCount > 0}
-            disabled={
-              Boolean(liveOrganizationId) && markAllNotificationsRead.isPending
-            }
-            onClick={handleNotificationsClick}
-          >
-            <Bell aria-hidden="true" className="size-4.5" />
-          </TopbarIconButton>
+          <div ref={notificationsContainerRef} className="relative">
+            <TopbarIconButton
+              buttonRef={notificationsButtonRef}
+              label={
+                unreadCount > 0
+                  ? `Notifications, ${unreadCount} unread`
+                  : "Notifications"
+              }
+              expanded={isNotificationsOpen}
+              controls={NOTIFICATIONS_PANEL_ID}
+              showIndicator={unreadCount > 0}
+              onClick={handleNotificationsToggle}
+            >
+              <Bell aria-hidden="true" className="size-4.5" />
+            </TopbarIconButton>
+
+            {isNotificationsOpen ? (
+              <div
+                id={NOTIFICATIONS_PANEL_ID}
+                role="region"
+                aria-label="Notifications"
+                className="absolute end-0 top-full z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-border bg-card p-3 shadow-xl"
+              >
+                <TopbarNotificationsPanel
+                  liveOrganizationId={liveOrganizationId}
+                  isDemoSession={isDemoSession}
+                  unreadCount={unreadCount}
+                  timeZone={dashboard.timeZone}
+                  onDemoMarkAllRead={() => setAreNotificationsRead(true)}
+                />
+              </div>
+            ) : null}
+          </div>
 
           <TopbarProfile
             name={displayName}
@@ -432,10 +480,256 @@ function TopbarEnterOfficeLink() {
   );
 }
 
+interface TopbarNotificationsPanelProps {
+  liveOrganizationId: string | null;
+  isDemoSession: boolean;
+  unreadCount: number;
+  timeZone: string | null;
+  onDemoMarkAllRead: () => void;
+}
+
+function TopbarNotificationsPanel({
+  liveOrganizationId,
+  isDemoSession,
+  unreadCount,
+  timeZone,
+  onDemoMarkAllRead,
+}: TopbarNotificationsPanelProps) {
+  const notificationsQuery = useOrganizationNotifications(liveOrganizationId);
+  const markNotificationsRead =
+    useMarkNotificationsRead(liveOrganizationId);
+
+  if (isDemoSession || !liveOrganizationId) {
+    return (
+      <div className="p-1">
+        <h2 className="body-sm-medium font-semibold text-foreground">
+          Notifications
+        </h2>
+
+        <p className="body-xs-regular mt-1.5 text-muted-foreground">
+          Notifications are not connected in Demo mode.
+        </p>
+
+        {unreadCount > 0 ? (
+          <button
+            type="button"
+            onClick={onDemoMarkAllRead}
+            className="body-xs-medium mt-3 inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3 text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <CheckCheck aria-hidden="true" className="size-3.5" />
+            Mark all as read
+          </button>
+        ) : null}
+      </div>
+    );
+  }
+
+  const items = notificationsQuery.data?.items ?? [];
+  const unread = notificationsQuery.data?.unread ?? unreadCount;
+  const isMarkingAll =
+    markNotificationsRead.isPending &&
+    !(markNotificationsRead.variables?.ids?.length);
+  const actionErrorMessage = markNotificationsRead.isError
+    ? getNotificationsErrorMessage(
+        markNotificationsRead.error,
+        "Could not update notifications. Try again.",
+      )
+    : null;
+
+  return (
+    <div>
+      <div className="flex items-center justify-between gap-2 px-1">
+        <div className="flex min-w-0 items-center gap-2">
+          <h2 className="body-sm-medium font-semibold text-foreground">
+            Notifications
+          </h2>
+
+          {unread > 0 ? (
+            <span className="body-xs-medium inline-flex min-w-5 items-center justify-center rounded-full bg-blue-600 px-1.5 py-0.5 text-white">
+              {unread > 99 ? "99+" : unread}
+            </span>
+          ) : null}
+        </div>
+
+        {unread > 0 ? (
+          <button
+            type="button"
+            onClick={() => markNotificationsRead.mutate(undefined)}
+            disabled={markNotificationsRead.isPending}
+            aria-busy={isMarkingAll}
+            className="body-xs-medium inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-60"
+          >
+            <CheckCheck aria-hidden="true" className="size-3.5" />
+            {isMarkingAll ? "Marking…" : "Mark all read"}
+          </button>
+        ) : null}
+      </div>
+
+      {actionErrorMessage ? (
+        <p
+          role="alert"
+          className="body-xs-regular mt-2 rounded-lg border border-destructive/30 bg-destructive/5 px-2.5 py-2 text-destructive"
+        >
+          {actionErrorMessage}
+        </p>
+      ) : null}
+
+      <div className="mt-3">
+        {notificationsQuery.isPending ? (
+          <DashboardListSkeleton rows={3} />
+        ) : notificationsQuery.isError ? (
+          <DashboardErrorState
+            compact
+            title="Could not load notifications"
+            message={getNotificationsErrorMessage(
+              notificationsQuery.error,
+              "Check your connection and try again.",
+            )}
+            onRetry={() => void notificationsQuery.refetch()}
+            isRetrying={notificationsQuery.isFetching}
+          />
+        ) : items.length === 0 ? (
+          <DashboardEmptyState message="No notifications yet." />
+        ) : (
+          <ul className="max-h-80 space-y-1 overflow-y-auto pe-0.5">
+            {items.map((notification) => {
+              const isUnread = !notification.read_at;
+              const label = formatNotificationType(notification.type);
+              const timestamp = formatNotificationTimestamp(
+                notification.created_at,
+                timeZone,
+              );
+              const isMarkingThis =
+                markNotificationsRead.isPending &&
+                Boolean(
+                  markNotificationsRead.variables?.ids?.some(
+                    (id) => String(id) === String(notification.id),
+                  ),
+                );
+
+              return (
+                <li
+                  key={notification.id}
+                  className={cn(
+                    "flex items-start gap-2.5 rounded-xl px-2.5 py-2.5",
+                    isUnread ? "bg-muted/60" : "bg-transparent",
+                  )}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "mt-1.5 size-2 shrink-0 rounded-full",
+                      isUnread ? "bg-blue-600" : "bg-border",
+                    )}
+                  />
+
+                  <div className="min-w-0 flex-1">
+                    <p className="body-sm-medium text-foreground wrap-break-word">
+                      {isUnread ? (
+                        <span className="sr-only">Unread: </span>
+                      ) : null}
+                      {label}
+                    </p>
+
+                    {timestamp ? (
+                      <p className="body-xs-regular mt-0.5 text-muted-foreground">
+                        <time dateTime={notification.created_at}>
+                          {timestamp}
+                        </time>
+                      </p>
+                    ) : null}
+                  </div>
+
+                  {isUnread ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        markNotificationsRead.mutate({
+                          ids: [notification.id],
+                        })
+                      }
+                      disabled={markNotificationsRead.isPending}
+                      aria-label={`Mark ${label} as read`}
+                      aria-busy={isMarkingThis}
+                      title="Mark as read"
+                      className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-60"
+                    >
+                      <Check aria-hidden="true" className="size-3.5" />
+                    </button>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function formatNotificationType(type: string): string {
+  const normalized = type.replace(/[._-]+/g, " ").trim();
+
+  if (normalized.length === 0) {
+    return "Notification";
+  }
+
+  return `${normalized.charAt(0).toUpperCase()}${normalized.slice(1)}`;
+}
+
+function formatNotificationTimestamp(
+  value: string,
+  timeZone: string | null,
+): string {
+  const date = parseDateValue(value);
+
+  if (!date) {
+    return "";
+  }
+
+  return `${formatShortDate(date, timeZone)} · ${formatClockTime(date, timeZone)}`;
+}
+
+function getNotificationsErrorMessage(
+  error: unknown,
+  fallback: string,
+): string {
+  if (isApiError(error)) {
+    if (error.status === 401) {
+      return "Your session has expired. Sign in again to load notifications.";
+    }
+
+    if (error.status === 403) {
+      return "You do not have permission to view these notifications.";
+    }
+
+    if (error.status === 404) {
+      return "This organization could not be found.";
+    }
+
+    if (error.status === 422) {
+      return "The notification selection could not be processed.";
+    }
+
+    if (error.status === 429) {
+      return "Too many requests. Wait a moment and try again.";
+    }
+
+    if (error.message.trim().length > 0) {
+      return error.message;
+    }
+  }
+
+  return fallback;
+}
+
 interface TopbarIconButtonProps {
   label: string;
   title?: string;
   pressed?: boolean;
+  expanded?: boolean;
+  controls?: string;
+  buttonRef?: RefObject<HTMLButtonElement | null>;
   showIndicator?: boolean;
   disabled?: boolean;
   onClick?: () => void;
@@ -446,6 +740,9 @@ function TopbarIconButton({
   label,
   title,
   pressed,
+  expanded,
+  controls,
+  buttonRef,
   showIndicator = false,
   disabled = false,
   onClick,
@@ -453,10 +750,13 @@ function TopbarIconButton({
 }: TopbarIconButtonProps) {
   return (
     <button
+      ref={buttonRef}
       type="button"
       aria-label={label}
       title={title}
       aria-pressed={pressed}
+      aria-expanded={expanded}
+      aria-controls={controls}
       aria-busy={disabled}
       disabled={disabled}
       onClick={onClick}

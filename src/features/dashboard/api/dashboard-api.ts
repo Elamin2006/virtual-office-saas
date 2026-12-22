@@ -3,6 +3,10 @@ import type {
   MembershipStatus,
   OrgRole,
 } from "@/features/auth/types/auth";
+import {
+  getConversations as getMessagesConversations,
+  type Conversation,
+} from "@/features/messages/api/messages-api";
 import { apiRequest } from "@/lib/api/client";
 
 export interface DashboardTeamRef {
@@ -137,10 +141,7 @@ export interface DashboardRecording {
   transcript?: string | null;
 }
 
-export interface DashboardConversation {
-  id: string;
-  unread_count: number;
-}
+export type DashboardConversation = Conversation;
 
 export interface DashboardTeam {
   id: string;
@@ -241,14 +242,15 @@ export async function getOrganizationNotifications(
   };
 }
 
-export async function markAllNotificationsRead(
+export async function markNotificationsRead(
   organizationId: string,
+  ids?: ReadonlyArray<string | number>,
 ): Promise<number> {
   const response = await apiRequest<DataResponse<{ unread?: number | null }>>(
     `${getOrganizationBasePath(organizationId)}/notifications/read`,
     {
       method: "POST",
-      body: {},
+      body: ids && ids.length > 0 ? { ids: [...ids] } : {},
     },
   );
 
@@ -312,11 +314,7 @@ export async function getRecordings(
 export async function getConversations(
   organizationId: string,
 ): Promise<DashboardConversation[]> {
-  const response = await apiRequest<DataResponse<DashboardConversation[]>>(
-    `${getOrganizationBasePath(organizationId)}/conversations`,
-  );
-
-  return Array.isArray(response.data) ? response.data : [];
+  return getMessagesConversations(organizationId);
 }
 
 export async function getTeams(
