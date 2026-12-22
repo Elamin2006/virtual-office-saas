@@ -18,6 +18,7 @@ import { SchedulesPage } from "@/features/schedules/pages/schedules-page";
 import { SessionsPage } from "@/features/sessions/pages/sessions-page";
 import { StudentsPage } from "@/features/students/pages/students-page";
 import { VirtualOfficePage } from "@/features/virtual-office/pages/virtual-office-page";
+import { WorkspacesPage } from "@/features/workspaces/pages/workspaces-page";
 import { PlanBillingPage } from "@/features/plan-billing/pages/plan-billing-page";
 
 import { PERMISSIONS } from "@/lib/authorization/permissions";
@@ -161,6 +162,8 @@ export default async function DashboardPage({ params }: DashboardPageProps) {
       <StudentAttendancePage />
     ) : sectionKey === "preferences" ? (
       <PreferencesPage />
+    ) : sectionKey === "workspaces" ? (
+      <WorkspacesPage />
     ) : sectionKey === "rooms" ? (
       <RoomsPage />
     ) : sectionKey === "recordings" ? (
