@@ -64,7 +64,7 @@ const DASHBOARD_SECTIONS = {
   },
   attendance: {
     title: "Today’s attendance",
-    permission: PERMISSIONS.ATTENDANCE_VIEW_ORGANIZATION,
+    permission: PERMISSIONS.ATTENDANCE_VIEW_OWN,
   },
   "student-attendance": {
     title: "Student attendance",
