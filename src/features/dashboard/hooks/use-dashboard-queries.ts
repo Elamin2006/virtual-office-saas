@@ -68,11 +68,14 @@ function requireOrganizationId(organizationId: string | null): string {
   return organizationId;
 }
 
-export function useOrganizationPresence(organizationId: string | null) {
+export function useOrganizationPresence(
+  organizationId: string | null,
+  enabled = true,
+) {
   return useQuery<DashboardPresenceEntry[]>({
     queryKey: dashboardQueryKeys.presence(organizationId),
     queryFn: () => getOrganizationPresence(requireOrganizationId(organizationId)),
-    enabled: Boolean(organizationId),
+    enabled: Boolean(organizationId) && enabled,
     ...DASHBOARD_QUERY_OPTIONS,
     staleTime: 15_000,
   });

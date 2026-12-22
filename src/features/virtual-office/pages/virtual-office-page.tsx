@@ -2,8 +2,14 @@
 
 import { useState } from "react";
 
+import {
+  DashboardEmptyState,
+  DashboardErrorState,
+} from "@/features/dashboard/components/dashboard-state";
+import { useDashboardContext } from "@/features/dashboard/hooks/use-dashboard-context";
 import { VirtualAccessLinkDialog } from "@/features/virtual-office/components/virtual-access-link-dialog";
 import { VirtualOfficeHeader } from "@/features/virtual-office/components/virtual-office-header";
+import { LiveVirtualOffice } from "@/features/virtual-office/components/live-virtual-office";
 import { VirtualOfficeStage } from "@/features/virtual-office/components/virtual-office-stage";
 
 import type { AccessLink } from "@/features/access-links/data/access-links-mock";
@@ -13,10 +19,65 @@ import {
 } from "@/features/access-links/data/access-links-mock";
 
 import { usePermissions } from "@/hooks/use-permissions";
-import { PERMISSIONS } from "@/lib/authorization/permissions";
+import { PERMISSIONS, ROLES } from "@/lib/authorization/permissions";
+import { getDashboardErrorMessage } from "@/features/dashboard/lib/dashboard-formatters";
+import { isApiError } from "@/lib/api/errors";
 import { useAppSelector } from "@/stores/hooks";
 
 export function VirtualOfficePage() {
+  const dashboard = useDashboardContext();
+  const { role } = usePermissions();
+
+  if (dashboard.isDemoSession) {
+    return <VirtualOfficeDemoPage />;
+  }
+
+  if (dashboard.isPending) {
+    return <div aria-busy="true" className="h-120 animate-pulse rounded-2xl bg-muted" />;
+  }
+
+  if (dashboard.isError) {
+    const isUnauthorized = isApiError(dashboard.error) && dashboard.error.status === 401;
+    const isForbidden = isApiError(dashboard.error) && dashboard.error.status === 403;
+
+    return (
+      <DashboardErrorState
+        title={
+          isUnauthorized
+            ? "Session expired"
+            : isForbidden
+              ? "Access denied"
+              : "Could not load the virtual office"
+        }
+        message={getDashboardErrorMessage(
+          dashboard.error,
+          "Check your connection and try again.",
+        )}
+        onRetry={() => void dashboard.refetch()}
+        isRetrying={dashboard.isFetching}
+      />
+    );
+  }
+
+  if (!dashboard.organization || !dashboard.organizationId) {
+    return (
+      <DashboardEmptyState message="Your account does not have an active organization, so the virtual office cannot be loaded." />
+    );
+  }
+
+  return (
+    <LiveVirtualOffice
+      key={dashboard.organizationId}
+      organizationId={dashboard.organizationId}
+      organizationName={dashboard.organization.name}
+      canViewPresence={
+        role === ROLES.ORGANIZATION_ADMIN || role === ROLES.SENIOR_MENTOR
+      }
+    />
+  );
+}
+
+function VirtualOfficeDemoPage() {
   const [isAccessLinkDialogOpen, setIsAccessLinkDialogOpen] = useState(false);
 
   const [notice, setNotice] = useState<string | null>(null);
