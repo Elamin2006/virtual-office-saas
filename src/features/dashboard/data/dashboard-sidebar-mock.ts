@@ -35,9 +35,10 @@ const SIDEBAR_ROLE_LABELS: Record<DashboardSidebarVariant, string> = {
 };
 
 /**
- * Static demonstration counts.
+ * Static demonstration counts for isolated demo sessions only.
  *
- * Replace these values when real notification data becomes available.
+ * Real sessions compute the messages badge from GET /conversations and hide
+ * attendance badge counts that have no documented summary contract.
  */
 const SIDEBAR_BADGE_COUNTS: Record<
   DashboardSidebarVariant,

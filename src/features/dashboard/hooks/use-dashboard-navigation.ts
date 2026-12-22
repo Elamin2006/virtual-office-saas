@@ -36,6 +36,8 @@ import {
   type DashboardSidebarBadgeKey,
   type DashboardSidebarVariant,
 } from "@/features/dashboard/data/dashboard-sidebar-mock";
+import { useDashboardContext } from "@/features/dashboard/hooks/use-dashboard-context";
+import { useOrganizationConversations } from "@/features/dashboard/hooks/use-dashboard-queries";
 
 export interface DashboardSidebarNavItem {
   label: string;
@@ -408,6 +410,21 @@ export function useDashboardNavigation() {
 
   const { role, hasPermission } = usePermissions();
 
+  const dashboard = useDashboardContext();
+  const liveOrganizationId = dashboard.isDemoSession
+    ? null
+    : dashboard.organizationId;
+  const conversationsQuery = useOrganizationConversations(liveOrganizationId);
+
+  const liveUnreadMessages = (conversationsQuery.data ?? []).reduce(
+    (total, conversation) => {
+      const unread = conversation.unread_count;
+
+      return Number.isFinite(unread) ? total + Math.max(0, unread) : total;
+    },
+    0,
+  );
+
   const variant = getDashboardSidebarVariant(role);
 
   const roleLabel = getDashboardSidebarRoleLabel(role);
@@ -434,7 +451,22 @@ export function useDashboardNavigation() {
     visibleSections,
     isActive: (item: DashboardSidebarNavItem) =>
       isDashboardNavItemActive(pathname, item),
-    getBadgeCount: (badgeKey: DashboardSidebarBadgeKey) =>
-      getDashboardSidebarBadgeCount(variant, badgeKey),
+    getBadgeCount: (badgeKey: DashboardSidebarBadgeKey) => {
+      if (dashboard.isDemoSession) {
+        return getDashboardSidebarBadgeCount(variant, badgeKey);
+      }
+
+      if (!liveOrganizationId) {
+        return 0;
+      }
+
+      if (badgeKey === "messages") {
+        return liveUnreadMessages;
+      }
+
+      // Attendance badge counts are not backed by a documented dashboard
+      // summary contract, so real sessions never show static demo counts.
+      return 0;
+    },
   };
 }

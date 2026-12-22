@@ -19,6 +19,24 @@ import {
   getDashboardTopbarSessionStatus,
   getDashboardTopbarUnreadNotifications,
 } from "@/features/dashboard/data/dashboard-topbar-mock";
+import { useDashboardContext } from "@/features/dashboard/hooks/use-dashboard-context";
+import {
+  useMarkAllNotificationsRead,
+  useOrganizationNotifications,
+  useScheduledSessions,
+} from "@/features/dashboard/hooks/use-dashboard-queries";
+import {
+  formatClockTime,
+  formatStartsIn,
+  parseDateValue,
+} from "@/features/dashboard/lib/dashboard-formatters";
+import {
+  getMinutesUntilStart,
+  getNextScheduledSession,
+  getOwnExpectedSessions,
+  getSessionPhase,
+  getSessionTitle,
+} from "@/features/dashboard/lib/dashboard-sessions";
 import { PERMISSIONS, ROLES, type Role } from "@/lib/authorization/permissions";
 import { PATHS } from "@/lib/paths";
 import { cn } from "@/lib/utils";
@@ -107,6 +125,13 @@ export function DashboardTopbar({
 
   const [areNotificationsRead, setAreNotificationsRead] = useState(false);
 
+  const dashboard = useDashboardContext();
+  const isDemoSession = dashboard.isDemoSession;
+  const liveOrganizationId = isDemoSession ? null : dashboard.organizationId;
+  const activeMembershipId = isDemoSession
+    ? null
+    : dashboard.activeMembershipId;
+
   const user = authUser ?? authorizationSession?.user ?? null;
   const role = authorizationSession?.role ?? null;
 
@@ -114,6 +139,20 @@ export function DashboardTopbar({
     variant ?? (role && ADMIN_ROLES.has(role) ? "admin" : "member");
 
   const isAdmin = resolvedVariant === "admin";
+
+  const shouldFetchOwnSessions =
+    Boolean(liveOrganizationId) &&
+    Boolean(activeMembershipId) &&
+    (role === ROLES.SENIOR_MENTOR || role === ROLES.STUDENT_MEMBER);
+
+  const notificationsQuery = useOrganizationNotifications(liveOrganizationId);
+  const markAllNotificationsRead =
+    useMarkAllNotificationsRead(liveOrganizationId);
+  const sessionsQuery = useScheduledSessions(liveOrganizationId, {
+    from: shouldFetchOwnSessions ? dashboard.todayDate : "",
+    to: shouldFetchOwnSessions ? dashboard.todayDate : "",
+    membershipId: activeMembershipId,
+  });
 
   const trimmedName = user?.name?.trim() ?? "";
   const displayName = trimmedName || "Cirvo member";
@@ -127,15 +166,49 @@ export function DashboardTopbar({
     subtitle ??
     (isAdmin ? formatCurrentDate() : `${getGreeting()}, ${firstName}`);
 
+  const nowMs = new Date().getTime();
+  const ownExpectedSessions = shouldFetchOwnSessions
+    ? getOwnExpectedSessions(
+        sessionsQuery.data?.items ?? [],
+        activeMembershipId,
+      )
+    : [];
+  const nextSession =
+    shouldFetchOwnSessions && sessionsQuery.isSuccess
+      ? getNextScheduledSession(ownExpectedSessions, nowMs)
+      : null;
+  const liveSessionStatus = nextSession
+    ? buildLiveTopbarSessionStatus(nextSession, dashboard.timeZone, nowMs)
+    : null;
+
   const resolvedSessionStatus =
     sessionStatus === undefined
-      ? getDashboardTopbarSessionStatus(role)
+      ? isDemoSession
+        ? getDashboardTopbarSessionStatus(role)
+        : liveSessionStatus
       : sessionStatus;
 
   const unreadCount =
-    unreadNotifications ?? getDashboardTopbarUnreadNotifications(role);
+    unreadNotifications !== undefined
+      ? unreadNotifications
+      : isDemoSession
+        ? getDashboardTopbarUnreadNotifications(role)
+        : (notificationsQuery.data?.unread ?? 0);
 
   const canEnterOffice = hasPermission(PERMISSIONS.SESSIONS_JOIN);
+
+  function handleNotificationsClick() {
+    if (!liveOrganizationId) {
+      setAreNotificationsRead(true);
+      return;
+    }
+
+    if (markAllNotificationsRead.isPending) {
+      return;
+    }
+
+    markAllNotificationsRead.mutate(undefined);
+  }
 
   return (
     <header className={cn("border-b border-border bg-card", className)}>
@@ -174,9 +247,21 @@ export function DashboardTopbar({
           <ThemeToggleButton />
 
           <TopbarIconButton
-            label="Notifications"
+            label={
+              unreadCount > 0
+                ? `Notifications, ${unreadCount} unread`
+                : "Notifications"
+            }
+            title={
+              liveOrganizationId && markAllNotificationsRead.isError
+                ? "Could not mark notifications as read. Try again."
+                : undefined
+            }
             showIndicator={!areNotificationsRead && unreadCount > 0}
-            onClick={() => setAreNotificationsRead(true)}
+            disabled={
+              Boolean(liveOrganizationId) && markAllNotificationsRead.isPending
+            }
+            onClick={handleNotificationsClick}
           >
             <Bell aria-hidden="true" className="size-4.5" />
           </TopbarIconButton>
@@ -349,16 +434,20 @@ function TopbarEnterOfficeLink() {
 
 interface TopbarIconButtonProps {
   label: string;
+  title?: string;
   pressed?: boolean;
   showIndicator?: boolean;
+  disabled?: boolean;
   onClick?: () => void;
   children: ReactNode;
 }
 
 function TopbarIconButton({
   label,
+  title,
   pressed,
   showIndicator = false,
+  disabled = false,
   onClick,
   children,
 }: TopbarIconButtonProps) {
@@ -366,9 +455,12 @@ function TopbarIconButton({
     <button
       type="button"
       aria-label={label}
+      title={title}
       aria-pressed={pressed}
+      aria-busy={disabled}
+      disabled={disabled}
       onClick={onClick}
-      className="relative inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="relative inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-60"
     >
       {children}
 
@@ -459,4 +551,47 @@ function formatCurrentDate(): string {
     month: "long",
     day: "numeric",
   }).format(new Date());
+}
+
+function buildLiveTopbarSessionStatus(
+  session: Parameters<typeof getSessionPhase>[0],
+  timeZone: string | null,
+  nowMs: number,
+): DashboardTopbarSessionStatus {
+  const phase = getSessionPhase(session, nowMs);
+  const title = getSessionTitle(session);
+
+  if (phase === "ongoing") {
+    const endDate = parseDateValue(session.ends_at);
+    const endLabel = endDate ? formatClockTime(endDate, session.timezone ?? timeZone) : null;
+
+    return {
+      label: endLabel
+        ? `Session in progress · until ${endLabel}`
+        : "Session in progress",
+      tone: "starting",
+    };
+  }
+
+  const minutesUntilStart = getMinutesUntilStart(session, nowMs) ?? 0;
+
+  if (minutesUntilStart <= 30) {
+    return {
+      label:
+        minutesUntilStart < 1
+          ? "Session starting now"
+          : `Session starts ${formatStartsIn(minutesUntilStart)}`,
+      tone: "starting",
+    };
+  }
+
+  const startDate = parseDateValue(session.starts_at);
+  const startLabel = startDate
+    ? formatClockTime(startDate, session.timezone ?? timeZone)
+    : null;
+
+  return {
+    label: startLabel ? `${title} · ${startLabel}` : "Upcoming session",
+    tone: "upcoming",
+  };
 }

@@ -38,6 +38,7 @@ export function PunctualityChart() {
     <OverviewCard className="min-h-85">
       <OverviewCardHeader
         title="Punctuality, last 14 days"
+        isDemo
         action={<ChartLegend />}
       />
 
