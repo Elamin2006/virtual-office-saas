@@ -29,6 +29,13 @@ export function StudentSchedulePage() {
         actions={<ScheduleWeekToggle value={week} onChange={setWeek} />}
       />
 
+      <p
+        role="note"
+        className="body-xs-regular rounded-lg border border-amber-500/30 bg-amber-500/5 px-3.5 py-2.5 text-muted-foreground"
+      >
+        Demo preview — schedule times in this session are static mock data.
+      </p>
+
       <ScheduleWeekGrid
         ariaLabel="My weekly schedule"
         days={days}
